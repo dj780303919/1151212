@@ -1256,15 +1256,15 @@
       width: 100%;
     }
 
-    /* 1~3 張牌單排並排；4~5 張牌自動呈現「上3下1 / 上3下2」緊湊兩排，牌面放大10%且不超出寬度 */
+    /* 手機版上方牌位再放大 20%，同時維持一屏完整並排不超出邊界 */
     .tarot-slot {
-      width: calc((100% - 12px) / 3);
-      max-width: 114px;
+      width: calc((100% - 8px) / 3);
+      max-width: 136px;
       min-width: 0;
     }
     .slots-grid.multi-row .tarot-slot {
-      width: calc((100% - 12px) / 3);
-      max-width: 102px;
+      width: calc((100% - 8px) / 3);
+      max-width: 122px;
       min-width: 0;
     }
     .tarot-slot:nth-child(odd),
@@ -1272,8 +1272,8 @@
       transform: none;
     }
     .slots-grid.single-slot .tarot-slot {
-      width: clamp(138px, 40vw, 164px);
-      max-width: 164px;
+      width: clamp(166px, 48vw, 198px);
+      max-width: 198px;
     }
     .slot-label {
       font-size: 0.62rem;
@@ -1309,9 +1309,9 @@
       padding: 0 4px;
     }
 
-    /* 手機版弧形扇面牌堆：高幀率 Canvas 自適應各款手機螢幕寬度，邊緣完整可選 */
+    /* 手機版弧形扇面牌堆高度同步放大 20% */
     .deck-fan-stage {
-      height: clamp(160px, 42vw, 192px);
+      height: clamp(192px, 50vw, 230px);
       margin: 2px auto 0;
       width: 100%;
       touch-action: none;
@@ -2360,6 +2360,7 @@ let fanMetrics = null;
 let fanOffscreenSprite = null;
 let fanDrawScheduled = false;
 let lastTouchPickTimestamp = 0;
+let isFanTouching = false;
 
 // 預先繪製單張高解析星夜藍白邊牌背快取圖（離屏 Canvas，78張重複貼圖零開銷）
 function getCardBackSprite(cardW, cardH, dpr) {
@@ -2441,15 +2442,15 @@ function layoutFanCardsOnly() {
   const isMobile = window.innerWidth <= 640;
   const rect = fan.getBoundingClientRect();
   const stageW = Math.floor(rect.width || fan.clientWidth || (window.innerWidth - 32));
-  const stageH = Math.floor(rect.height || fan.clientHeight || (isMobile ? 172 : 248));
+  const stageH = Math.floor(rect.height || fan.clientHeight || (isMobile ? 206 : 248));
   if (stageW <= 0 || stageH <= 0) return;
 
   const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
   canvas.width = Math.round(stageW * dpr);
   canvas.height = Math.round(stageH * dpr);
 
-  // 依據實際容器寬度精算卡片尺寸（放大約10%）、旋轉角與浮起位移，確保首尾兩張牌即使浮起放大也 100% 落在畫面內
-  const cardW = isMobile ? Math.max(48, Math.min(66, Math.round(stageW * 0.16))) : 97;
+  // 手機版扇形牌面再放大 20%，並精算外接包圍盒確保左右邊緣不超出畫面
+  const cardW = isMobile ? Math.max(58, Math.min(80, Math.round(stageW * 0.192))) : 97;
   const cardH = Math.round(cardW * 1.68);
   const maxAngle = isMobile ? (stageW < 360 ? 11 : 13.5) : (totalCards > 30 ? 20 : 15);
   const maxRad = (maxAngle * Math.PI) / 180;
@@ -2606,8 +2607,8 @@ function renderRitualBoard() {
 }
 
 function handleSlotTap(slotIdx) {
-  // 防止剛在扇形牌堆放開手指時，瀏覽器補發的合成 click 誤觸上方牌位跳出警告
-  if (Date.now() - lastTouchPickTimestamp < 450) return;
+  // 徹底防止手機抽完牌放開手指或版面微調時，合成 click 誤觸上方牌卡導致自動翻開
+  if (isFanTouching || (Date.now() - lastTouchPickTimestamp < 800)) return;
   flipSlotCard(slotIdx);
 }
 
@@ -2656,10 +2657,12 @@ function setupFanInteractions(fanEl, canvas) {
     }
   };
 
-  // 手機觸控事件（全程 preventDefault 徹底阻斷瀏覽器合成 click 誤觸與頁面抖動）
+  // 手機觸控事件（全程 preventDefault + 捕獲階段攔截合成 click，確保抽完牌絕對不會自動翻牌）
   canvas.ontouchstart = (e) => {
     if (!e.touches.length) return;
     e.preventDefault();
+    e.stopPropagation();
+    isFanTouching = true;
     const idx = getIdxFromClientX(e.touches[0].clientX);
     setHighlightIdx(idx, true);
   };
@@ -2667,24 +2670,37 @@ function setupFanInteractions(fanEl, canvas) {
   canvas.ontouchmove = (e) => {
     if (!e.touches.length) return;
     e.preventDefault();
+    e.stopPropagation();
     const idx = getIdxFromClientX(e.touches[0].clientX);
     setHighlightIdx(idx, true);
   };
 
   canvas.ontouchend = (e) => {
     e.preventDefault();
+    e.stopPropagation();
+    isFanTouching = false;
+    lastTouchPickTimestamp = Date.now();
     if (indicator) indicator.classList.remove("active");
     const chosenIdx = activeTouchDeckIdx;
     activeTouchDeckIdx = -1;
     scheduleFanRedraw();
 
+    // 攔截手機瀏覽器在 touchend 後補發的下一次全域合成 click
+    const blockGhostClick = (ev) => {
+      ev.stopPropagation();
+      ev.preventDefault();
+    };
+    document.addEventListener("click", blockGhostClick, { capture: true, once: true });
+    setTimeout(() => document.removeEventListener("click", blockGhostClick, { capture: true }), 650);
+
     if (chosenIdx >= 0 && !fanPickedSet.has(chosenIdx)) {
-      lastTouchPickTimestamp = Date.now();
       pickCardFromDeck(chosenIdx);
     }
   };
 
   canvas.ontouchcancel = () => {
+    isFanTouching = false;
+    lastTouchPickTimestamp = Date.now();
     if (indicator) indicator.classList.remove("active");
     activeTouchDeckIdx = -1;
     scheduleFanRedraw();
@@ -2744,6 +2760,7 @@ function pickCardFromDeck(deckIdx) {
   if (STATE.drawnCards.length >= spread.count) return;
   if (fanPickedSet.has(deckIdx)) return;
 
+  lastTouchPickTimestamp = Date.now();
   fanPickedSet.add(deckIdx);
   scheduleFanRedraw();
 
