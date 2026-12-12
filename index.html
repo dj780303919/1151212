@@ -1116,7 +1116,7 @@
     z-index: 210 !important;
   }
 
-  @media (max-width: 640px) {
+  @media (max-width: 768px) {
     /* 手機版關閉高耗能背景模糊與星空飄移，大幅提升滑動與選牌流暢度 */
     .stars-bg {
       animation: none;
@@ -1319,12 +1319,21 @@
       padding: 0 4px;
     }
 
-    /* 手機版弧形扇面牌堆高度同步放大 20% */
+    /* 手機版弧形扇面牌堆高度適配 100px 寬牌卡完整顯示不裁切 */
     .deck-fan-stage {
-      height: clamp(238px, 60vw, 276px);
-      margin: 2px auto 0;
+      height: clamp(248px, 66vw, 280px);
+      margin: 4px auto 2px;
       width: 100%;
       touch-action: none;
+    }
+    .fan-scrub-slot {
+      min-height: 44px;
+      margin: 4px 0 10px;
+      z-index: 80;
+    }
+    .fan-scrub-indicator {
+      font-size: 0.88rem;
+      padding: 6px 18px;
     }
     .oracle-bot-icon {
       font-size: 1.35rem;
@@ -2453,7 +2462,7 @@ function layoutFanCardsOnly() {
   if (!fan || !canvas || !STATE.shuffledDeck.length) return;
 
   const totalCards = STATE.shuffledDeck.length;
-  const isMobile = window.innerWidth <= 640;
+  const isMobile = window.innerWidth <= 768;
   const rect = fan.getBoundingClientRect();
   const stageW = Math.floor(rect.width || fan.clientWidth || (window.innerWidth - 32));
   const stageH = Math.floor(rect.height || fan.clientHeight || (isMobile ? 252 : 296));
@@ -2463,24 +2472,24 @@ function layoutFanCardsOnly() {
   canvas.width = Math.round(stageW * dpr);
   canvas.height = Math.round(stageH * dpr);
 
-  // 選卡扇形牌寬提升至 100px（小螢幕依比例自適應，最大 100px），並精算包圍盒確保左右與上方皆不裁切
-  const cardW = isMobile ? Math.max(74, Math.min(100, Math.round(stageW * 0.255))) : 116;
+  // 手機版選卡扇形牌寬提升至 100px，並精算包圍盒確保左右與上方皆不裁切
+  const cardW = isMobile ? Math.min(100, Math.max(78, Math.round(stageW * 0.30))) : 118;
   const cardH = Math.round(cardW * 1.68);
-  const maxAngle = isMobile ? (stageW < 360 ? 10 : 12.5) : (totalCards > 30 ? 19 : 14.5);
+  const maxAngle = isMobile ? (stageW < 350 ? 9 : 11) : (totalCards > 30 ? 18 : 14);
   const maxRad = (maxAngle * Math.PI) / 180;
-  const liftDist = isMobile ? 14 : 20;
+  const liftDist = isMobile ? 13 : 20;
 
-  // 精算最外側卡片在「旋轉 + 浮起 + 1.06倍放大」下的最大水平半寬（含陰影邊距 6px）
+  // 精算最外側卡片在「旋轉 + 浮起 + 1.06倍放大」下的最大水平半寬（含陰影邊距 5px）
   const rotatedHalfW = (cardW / 2) * Math.cos(maxRad) + (cardH / 2) * Math.sin(maxRad);
-  const liftedExtraX = liftDist * Math.sin(maxRad) + rotatedHalfW * 0.08 + 6;
+  const liftedExtraX = liftDist * Math.sin(maxRad) + rotatedHalfW * 0.08 + 5;
   const maxAllowedHalfSpan = rotatedHalfW + liftedExtraX;
-  const edgeSafety = isMobile ? 6 : 14;
+  const edgeSafety = isMobile ? 4 : 14;
 
-  const spreadWidth = Math.max(68, stageW - maxAllowedHalfSpan * 2 - edgeSafety * 2);
-  const arcDepth = isMobile ? 10 : 18;
+  const spreadWidth = Math.max(52, stageW - maxAllowedHalfSpan * 2 - edgeSafety * 2);
+  const arcDepth = isMobile ? 9 : 18;
   // 預留足夠頂部浮起高度，使浮起卡片完全留在畫布內，絕不向上侵入上方提示文字區
-  const minTopCenterY = (cardH * 1.06) / 2 + liftDist + 6;
-  const baseCenterY = Math.max(minTopCenterY, stageH * 0.56);
+  const minTopCenterY = (cardH * 1.06) / 2 + liftDist + 8;
+  const baseCenterY = Math.max(minTopCenterY, stageH * 0.55);
 
   const positions = new Array(totalCards);
   for (let idx = 0; idx < totalCards; idx++) {
@@ -2671,6 +2680,8 @@ function setupFanInteractions(fanEl, canvas) {
     if (showIndicator && indicator && idx >= 0) {
       indicator.textContent = `感應第 ${idx + 1} 張牌 • 放開抽取`;
       indicator.classList.add("active");
+      const botTextEl = document.getElementById("oracleBotStatusText");
+      if (botTextEl) botTextEl.textContent = `感應中：第 ${idx + 1} 張牌（放開手指即抽牌）`;
     }
   };
 
@@ -2754,7 +2765,7 @@ function updateDrawStatusText() {
     const nextPos = spread.positions[picked];
     statusEl.innerHTML = `請從下方弧形牌陣選牌（已抽 ${picked} / ${needed} 張）— 下一張對應：<span style="color:#ffe5a8;">【${nextPos.title}】</span>`;
     if (botTextEl) {
-      const isMob = window.innerWidth <= 640;
+      const isMob = window.innerWidth <= 768;
       botTextEl.textContent = isMob
         ? `手指左右滑動感應，放開抽取第 ${picked + 1} 張（${nextPos.title}）`
         : `請憑直覺點選第 ${picked + 1} 張牌（${nextPos.title}）...`;
