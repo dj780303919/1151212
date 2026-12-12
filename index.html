@@ -719,7 +719,7 @@
     position: relative;
     width: 100%;
     max-width: 100%;
-    height: 296px;
+    height: 336px;
     margin: 4px auto 2px;
     display: flex;
     align-items: center;
@@ -1077,37 +1077,23 @@
     touch-action: manipulation;
   }
 
-  /* 手機滑動選牌即時預覽提示膠囊（獨立置於扇形牌堆上方保留區，與牌面及手指完全錯開不被遮擋） */
-  .fan-scrub-slot {
-    min-height: 40px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin: 4px 0 8px;
-    padding: 2px 6px;
-    position: relative;
-    z-index: 60;
-    pointer-events: none;
-  }
+  /* 滑動選牌即時預覽提示膠囊（置於上方狀態列，完全不被牌面、牌位或手指遮擋） */
   .fan-scrub-indicator {
-    opacity: 0;
-    transform: translateY(3px) scale(0.96);
-    transition: opacity 0.12s ease, transform 0.12s ease;
+    display: none;
     background: #0f172a;
     color: #fde047;
-    border: 2px solid #facc15;
-    padding: 5px 16px;
+    border: 1.5px solid #facc15;
+    padding: 4px 16px;
     border-radius: 999px;
-    font-size: 0.85rem;
+    font-size: 0.86rem;
     font-weight: 800;
     letter-spacing: 0.5px;
     white-space: nowrap;
-    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.35);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
     pointer-events: none;
   }
   .fan-scrub-indicator.active {
-    opacity: 1;
-    transform: translateY(0) scale(1);
+    display: inline-block;
   }
 
   .fan-card-item.touch-active {
@@ -1519,6 +1505,7 @@
             提問：<strong id="activeQuestionDisplay" style="color:var(--gold-bright);"></strong>
           </div>
           <div id="drawInstructionText" style="font-size:1.02rem; font-weight:700; color:#fff;"></div>
+          <div id="fanScrubIndicator" class="fan-scrub-indicator" style="margin-top:8px;">感應第 1 張牌 • 放開抽取</div>
           <div style="margin-top:10px; display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
             <button id="autoPickBtn" class="btn btn-outline btn-sm" onclick="autoPickRemaining()">✨ 隨機代抽剩餘牌卡</button>
             <button id="flipAllBtn" class="btn btn-gold btn-sm" style="display:none;" onclick="flipAllCards()">👁️ 一鍵全數翻開</button>
@@ -1531,10 +1518,7 @@
           <!-- 上方：已抽牌位展示區 -->
           <div id="slotsContainer" class="slots-grid"></div>
 
-          <!-- 感應牌號提示列（獨立高度，完整顯示不被遮擋） -->
-          <div class="fan-scrub-slot">
-            <div id="fanScrubIndicator" class="fan-scrub-indicator">感應第 1 張牌 • 放開抽取</div>
-          </div>
+
 
           <!-- 中下方：星夜藍白邊弧形扇面攤牌區（60/120fps 流暢觸控滑動與點擊選牌） -->
           <div id="deckFanContainer" class="deck-fan-stage">
@@ -2472,24 +2456,24 @@ function layoutFanCardsOnly() {
   canvas.width = Math.round(stageW * dpr);
   canvas.height = Math.round(stageH * dpr);
 
-  // 手機版選卡扇形牌寬提升至 100px，並精算包圍盒確保左右與上方皆不裁切
-  const cardW = isMobile ? Math.min(100, Math.max(78, Math.round(stageW * 0.30))) : 118;
+  // 手機版選卡扇形牌寬提升至 100px，並將整體扇形展開幅度與弧度放大 20%
+  const cardW = isMobile ? Math.min(100, Math.max(82, Math.round(stageW * 0.28))) : 120;
   const cardH = Math.round(cardW * 1.68);
-  const maxAngle = isMobile ? (stageW < 350 ? 9 : 11) : (totalCards > 30 ? 18 : 14);
+  const maxAngle = isMobile ? (stageW < 350 ? 11 : 14) : (totalCards > 30 ? 21 : 16);
   const maxRad = (maxAngle * Math.PI) / 180;
-  const liftDist = isMobile ? 13 : 20;
+  const liftDist = isMobile ? 15 : 22;
 
-  // 精算最外側卡片在「旋轉 + 浮起 + 1.06倍放大」下的最大水平半寬（含陰影邊距 5px）
+  // 精算最外側卡片在「旋轉 + 浮起 + 1.06倍放大」下的最大水平半寬，確保首尾不超出畫布
   const rotatedHalfW = (cardW / 2) * Math.cos(maxRad) + (cardH / 2) * Math.sin(maxRad);
-  const liftedExtraX = liftDist * Math.sin(maxRad) + rotatedHalfW * 0.08 + 5;
+  const liftedExtraX = liftDist * Math.sin(maxRad) + rotatedHalfW * 0.08 + 4;
   const maxAllowedHalfSpan = rotatedHalfW + liftedExtraX;
-  const edgeSafety = isMobile ? 4 : 14;
+  const edgeSafety = isMobile ? 2 : 10;
 
-  const spreadWidth = Math.max(52, stageW - maxAllowedHalfSpan * 2 - edgeSafety * 2);
-  const arcDepth = isMobile ? 9 : 18;
-  // 預留足夠頂部浮起高度，使浮起卡片完全留在畫布內，絕不向上侵入上方提示文字區
-  const minTopCenterY = (cardH * 1.06) / 2 + liftDist + 8;
-  const baseCenterY = Math.max(minTopCenterY, stageH * 0.55);
+  const baseSpread = Math.max(80, stageW - maxAllowedHalfSpan * 1.45 - edgeSafety * 2);
+  const spreadWidth = Math.min(stageW - cardW * 0.72, Math.round(baseSpread * 1.2));
+  const arcDepth = isMobile ? 13 : 24;
+  const minTopCenterY = (cardH * 1.06) / 2 + liftDist + 6;
+  const baseCenterY = Math.max(minTopCenterY, stageH * 0.56);
 
   const positions = new Array(totalCards);
   for (let idx = 0; idx < totalCards; idx++) {
