@@ -719,7 +719,7 @@
     position: relative;
     width: 100%;
     max-width: 100%;
-    height: 248px;
+    height: 272px;
     margin: 4px auto 2px;
     display: flex;
     align-items: center;
@@ -1077,27 +1077,35 @@
     touch-action: manipulation;
   }
 
-  /* 手機滑動選牌即時預覽提示膠囊 */
+  /* 手機滑動選牌即時預覽提示膠囊（獨立置於扇形牌堆上方，絕不被裁切或遮擋） */
+  .fan-scrub-slot {
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 2px 0 4px;
+    position: relative;
+    z-index: 20;
+    pointer-events: none;
+  }
   .fan-scrub-indicator {
-    display: none;
-    position: absolute;
-    top: -12px;
-    left: 50%;
-    transform: translateX(-50%);
+    opacity: 0;
+    transform: translateY(4px) scale(0.95);
+    transition: opacity 0.14s ease, transform 0.14s ease;
     background: #111827;
     color: #fde047;
     border: 1.5px solid #facc15;
     padding: 3px 14px;
     border-radius: 999px;
-    font-size: 0.78rem;
+    font-size: 0.8rem;
     font-weight: 700;
-    z-index: 260;
     white-space: nowrap;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.35);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.32);
     pointer-events: none;
   }
   .fan-scrub-indicator.active {
-    display: block;
+    opacity: 1;
+    transform: translateY(0) scale(1);
   }
 
   .fan-card-item.touch-active {
@@ -1311,7 +1319,7 @@
 
     /* 手機版弧形扇面牌堆高度同步放大 20% */
     .deck-fan-stage {
-      height: clamp(192px, 50vw, 230px);
+      height: clamp(212px, 55vw, 254px);
       margin: 2px auto 0;
       width: 100%;
       touch-action: none;
@@ -1512,9 +1520,13 @@
           <!-- 上方：已抽牌位展示區 -->
           <div id="slotsContainer" class="slots-grid"></div>
 
+          <!-- 感應牌號提示列（獨立高度，完整顯示不被遮擋） -->
+          <div class="fan-scrub-slot">
+            <div id="fanScrubIndicator" class="fan-scrub-indicator">感應第 1 張牌 • 放開抽取</div>
+          </div>
+
           <!-- 中下方：星夜藍白邊弧形扇面攤牌區（60/120fps 流暢觸控滑動與點擊選牌） -->
           <div id="deckFanContainer" class="deck-fan-stage">
-            <div id="fanScrubIndicator" class="fan-scrub-indicator">第 1 張</div>
             <canvas id="deckFanCanvas"></canvas>
           </div>
 
@@ -2442,15 +2454,15 @@ function layoutFanCardsOnly() {
   const isMobile = window.innerWidth <= 640;
   const rect = fan.getBoundingClientRect();
   const stageW = Math.floor(rect.width || fan.clientWidth || (window.innerWidth - 32));
-  const stageH = Math.floor(rect.height || fan.clientHeight || (isMobile ? 206 : 248));
+  const stageH = Math.floor(rect.height || fan.clientHeight || (isMobile ? 226 : 272));
   if (stageW <= 0 || stageH <= 0) return;
 
   const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
   canvas.width = Math.round(stageW * dpr);
   canvas.height = Math.round(stageH * dpr);
 
-  // 手機版扇形牌面再放大 20%，並精算外接包圍盒確保左右邊緣不超出畫面
-  const cardW = isMobile ? Math.max(58, Math.min(80, Math.round(stageW * 0.192))) : 97;
+  // 選卡扇形牌面再放大 10%，並精算外接包圍盒確保左右邊緣不超出畫面
+  const cardW = isMobile ? Math.max(64, Math.min(88, Math.round(stageW * 0.212))) : 107;
   const cardH = Math.round(cardW * 1.68);
   const maxAngle = isMobile ? (stageW < 360 ? 11 : 13.5) : (totalCards > 30 ? 20 : 15);
   const maxRad = (maxAngle * Math.PI) / 180;
@@ -2560,7 +2572,9 @@ function renderRitualBoard() {
   updateDrawStatusText();
 
   const fan = document.getElementById("deckFanContainer");
-  fan.innerHTML = `<div id="fanScrubIndicator" class="fan-scrub-indicator">第 1 張</div><canvas id="deckFanCanvas"></canvas>`;
+  fan.innerHTML = `<canvas id="deckFanCanvas"></canvas>`;
+  const indicator = document.getElementById("fanScrubIndicator");
+  if (indicator) indicator.classList.remove("active");
   const canvas = document.getElementById("deckFanCanvas");
 
   // 計算不超出任何尺寸螢幕的扇形座標並繪製第一幀
