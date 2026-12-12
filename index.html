@@ -718,11 +718,13 @@
   .deck-fan-stage {
     position: relative;
     width: 100%;
+    max-width: 100%;
     height: 226px;
     margin: 4px auto 2px;
     display: flex;
     align-items: center;
     justify-content: center;
+    overflow: hidden;
     user-select: none;
     -webkit-user-select: none;
     touch-action: none;
@@ -730,6 +732,7 @@
 
   #deckFanCanvas {
     width: 100%;
+    max-width: 100%;
     height: 100%;
     display: block;
     cursor: pointer;
@@ -1253,16 +1256,16 @@
       width: 100%;
     }
 
-    /* 1~3 張牌單排並排；4~5 張牌自動呈現「上3下1 / 上3下2」緊湊兩排，一屏完整可見 */
+    /* 1~3 張牌單排並排；4~5 張牌自動呈現「上3下1 / 上3下2」緊湊兩排，絕不超出任何手機寬度 */
     .tarot-slot {
-      width: calc((100% - 18px) / 3);
+      width: calc((100% - 16px) / 3);
       max-width: 104px;
-      min-width: 78px;
+      min-width: 0;
     }
     .slots-grid.multi-row .tarot-slot {
-      width: calc((100% - 20px) / 3);
+      width: calc((100% - 16px) / 3);
       max-width: 92px;
-      min-width: 74px;
+      min-width: 0;
     }
     .tarot-slot:nth-child(odd),
     .tarot-slot:nth-child(even) {
@@ -2436,33 +2439,38 @@ function layoutFanCardsOnly() {
 
   const totalCards = STATE.shuffledDeck.length;
   const isMobile = window.innerWidth <= 640;
-  const stageW = fan.clientWidth || (window.innerWidth - 28);
-  const stageH = fan.clientHeight || (isMobile ? 156 : 226);
-  const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+  const rect = fan.getBoundingClientRect();
+  const stageW = Math.floor(rect.width || fan.clientWidth || (window.innerWidth - 32));
+  const stageH = Math.floor(rect.height || fan.clientHeight || (isMobile ? 156 : 226));
+  if (stageW <= 0 || stageH <= 0) return;
 
+  const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
   canvas.width = Math.round(stageW * dpr);
   canvas.height = Math.round(stageH * dpr);
 
-  // 依據螢幕尺寸精算卡片尺寸與旋轉包圍盒，保證最左與最右邊緣的牌卡 100% 落在桌布內不被裁切
-  const cardW = isMobile ? Math.max(48, Math.min(64, Math.round(stageW * 0.155))) : 90;
-  const cardH = Math.round(cardW * 1.7);
-  const maxAngle = isMobile ? (stageW < 360 ? 12 : 15) : (totalCards > 30 ? 21 : 16);
+  // 依據實際容器寬度精算卡片尺寸、旋轉角與浮起位移，確保首尾兩張牌即使浮起放大也 100% 落在畫面內
+  const cardW = isMobile ? Math.max(44, Math.min(60, Math.round(stageW * 0.145))) : 88;
+  const cardH = Math.round(cardW * 1.68);
+  const maxAngle = isMobile ? (stageW < 360 ? 11 : 13.5) : (totalCards > 30 ? 20 : 15);
   const maxRad = (maxAngle * Math.PI) / 180;
+  const liftDist = isMobile ? 15 : 22;
 
-  // 旋轉中心在牌底下方 25% 處 (pivotY = cardH * 0.75)，精算左右最外角水平跨度
-  const pivotOffsetY = cardH * 0.75;
-  const outerCornerX = (cardW / 2) * Math.cos(maxRad) + pivotOffsetY * Math.sin(maxRad);
-  const edgePadding = isMobile ? 8 : 14;
-  const spreadWidth = Math.max(96, stageW - outerCornerX * 2 - edgePadding * 2);
-  const arcDepth = isMobile ? 13 : 22;
-  const liftDist = isMobile ? 18 : 24;
-  const baseCenterY = stageH * 0.52;
+  // 精算最外側卡片在「旋轉 + 浮起 + 1.06倍放大」下的最大水平半寬（含陰影邊距 6px）
+  const rotatedHalfW = (cardW / 2) * Math.cos(maxRad) + (cardH / 2) * Math.sin(maxRad);
+  const liftedExtraX = liftDist * Math.sin(maxRad) + rotatedHalfW * 0.08 + 6;
+  const maxAllowedHalfSpan = rotatedHalfW + liftedExtraX;
+  const edgeSafety = isMobile ? 8 : 14;
+
+  const spreadWidth = Math.max(72, stageW - maxAllowedHalfSpan * 2 - edgeSafety * 2);
+  const arcDepth = isMobile ? 11 : 20;
+  // 垂直置中偏下，預留上方浮起空間不被頂部裁切
+  const baseCenterY = Math.max(cardH / 2 + liftDist + 6, stageH * 0.54);
 
   const positions = new Array(totalCards);
   for (let idx = 0; idx < totalCards; idx++) {
     const t = totalCards > 1 ? (idx / (totalCards - 1)) - 0.5 : 0;
     const cx = stageW / 2 + t * spreadWidth;
-    const cy = baseCenterY + Math.pow(t * 2, 2) * arcDepth;
+    const cy = Math.min(stageH - cardH / 2 - 4, baseCenterY + Math.pow(t * 2, 2) * arcDepth);
     const rad = t * maxRad * 2;
     positions[idx] = { cx, cy, rad };
   }
@@ -2556,6 +2564,12 @@ function renderRitualBoard() {
 
   // 計算不超出任何尺寸螢幕的扇形座標並繪製第一幀
   layoutFanCardsOnly();
+  requestAnimationFrame(layoutFanCardsOnly);
+  if (window.ResizeObserver) {
+    if (fan._ro) fan._ro.disconnect();
+    fan._ro = new ResizeObserver(() => layoutFanCardsOnly());
+    fan._ro.observe(fan);
+  }
 
   // 綁定無延遲、邊緣全覆蓋的觸控與滑鼠互動
   setupFanInteractions(fan, canvas);
