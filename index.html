@@ -1,0 +1,2355 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>星辰秘境塔羅占卜 ｜ 78張偉特塔羅全牌組與個人星盤共振系統</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Noto+Serif+TC:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        cosmic: {
+                            950: '#05050b',
+                            900: '#090914',
+                            800: '#121226',
+                            700: '#1c1b38',
+                        },
+                        gold: {
+                            light: '#f5e6b8',
+                            DEFAULT: '#d4af37',
+                            dark: '#9e7c1c',
+                        }
+                    },
+                    fontFamily: {
+                        cinzel: ['Cinzel', 'serif'],
+                        serifTc: ['"Noto Serif TC"', 'serif'],
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #090914;
+            color: #f5e6b8;
+            font-family: 'Noto Serif TC', 'Inter', serif;
+            overflow-x: hidden;
+        }
+
+        /* 星空背景畫布 */
+        #starfieldCanvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .gold-border-gradient {
+            border: 1px solid rgba(212, 175, 55, 0.42);
+        }
+
+        .gold-glow {
+            box-shadow: 0 12px 40px -10px rgba(212, 175, 55, 0.22), inset 0 1px 0 rgba(245, 230, 184, 0.15);
+        }
+
+        /* 對話氣泡與打字指示器動畫 */
+        @keyframes fadeSlideUp {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .chat-bubble-enter {
+            animation: fadeSlideUp 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        @keyframes bounceDot {
+            0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+            40% { transform: scale(1); opacity: 1; }
+        }
+        .typing-dot:nth-child(1) { animation: bounceDot 1.2s infinite ease-in-out 0s; }
+        .typing-dot:nth-child(2) { animation: bounceDot 1.2s infinite ease-in-out 0.2s; }
+        .typing-dot:nth-child(3) { animation: bounceDot 1.2s infinite ease-in-out 0.4s; }
+
+        /* 捲軸美化 */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(9, 9, 20, 0.6);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(212, 175, 55, 0.4);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(212, 175, 55, 0.7);
+        }
+
+        /* 洗牌旋轉動畫 */
+        @keyframes shuffleOrbit {
+            0% { transform: translateX(0) rotate(0deg) scale(1); }
+            25% { transform: translateX(-34px) rotate(-14deg) scale(1.04); }
+            50% { transform: translateX(0) rotate(0deg) scale(0.98); }
+            75% { transform: translateX(34px) rotate(14deg) scale(1.04); }
+            100% { transform: translateX(0) rotate(0deg) scale(1); }
+        }
+        .shuffle-card-1 { animation: shuffleOrbit 1.1s infinite ease-in-out; }
+        .shuffle-card-2 { animation: shuffleOrbit 1.1s infinite ease-in-out 0.25s; }
+        .shuffle-card-3 { animation: shuffleOrbit 1.1s infinite ease-in-out 0.5s; }
+
+        /* 3D 翻牌容器 */
+        .tarot-perspective {
+            perspective: 1200px;
+        }
+        .tarot-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+            transform-style: preserve-3d;
+        }
+        .tarot-card-inner.is-flipped {
+            transform: rotateY(180deg);
+        }
+        .tarot-face {
+            position: absolute;
+            inset: 0;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            border-radius: 1rem;
+            overflow: hidden;
+        }
+        .tarot-face-front {
+            transform: rotateY(180deg);
+        }
+
+        /* 神秘牌背幾何紋理 */
+        .mystic-card-back {
+            background:
+                radial-gradient(circle at 50% 50%, rgba(212, 175, 55, 0.22) 0%, transparent 65%),
+                repeating-linear-gradient(45deg, rgba(212, 175, 55, 0.05) 0px, rgba(212, 175, 55, 0.05) 2px, transparent 2px, transparent 10px),
+                linear-gradient(145deg, #171636 0%, #0b0b1d 55%, #1d1538 100%);
+            border: 2px solid rgba(212, 175, 55, 0.65);
+        }
+
+        /* 牌扇卡片微浮動 */
+        .deck-fan-item {
+            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+        }
+        .deck-fan-item:hover:not(:disabled) {
+            transform: translateY(-14px) scale(1.06);
+            box-shadow: 0 12px 24px rgba(212, 175, 55, 0.38);
+            z-index: 20;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col relative selection:bg-gold selection:text-cosmic-900">
+
+    <!-- 動態星空粒子畫布 -->
+    <canvas id="starfieldCanvas"></canvas>
+
+    <!-- 全域提示訊息 Toast -->
+    <div id="toastContainer" class="fixed top-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- 主應用程式外框 -->
+    <div class="relative z-10 flex-grow flex flex-col max-w-6xl w-full mx-auto px-4 sm:px-6 py-5 sm:py-8">
+
+        <!-- 頂部品牌標題列 -->
+        <header class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-gold/25 pb-5 mb-6 sm:mb-8">
+            <div class="flex items-center gap-3.5">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-gold/30 via-cosmic-800 to-purple-950 border border-gold/70 flex items-center justify-center text-2xl shadow-lg">
+                    ✦
+                </div>
+                <div>
+                    <div class="text-[11px] font-cinzel tracking-[0.28em] text-gold/80 uppercase">Celestial Arcana Sanctuary</div>
+                    <h1 class="text-xl sm:text-2xl md:text-3xl font-bold tracking-wide bg-gradient-to-r from-gold-light via-gold to-amber-300 bg-clip-text text-transparent">
+                        星辰秘境塔羅占卜
+                    </h1>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5">
+                <button
+                    type="button"
+                    onclick="openEncyclopediaModal()"
+                    class="text-xs sm:text-sm bg-cosmic-800/90 hover:bg-gold/20 text-gold-light border border-gold/45 px-4 py-2 rounded-full transition flex items-center gap-1.5 shadow"
+                >
+                    <span>📖</span> 78 張全牌義圖鑑檢索
+                </button>
+            </div>
+        </header>
+
+        <!-- 主要互動區 -->
+        <main class="flex-grow flex flex-col justify-center">
+
+            <!-- =====================================================================
+                 階段零 (Step 0)：星辰引導師互動式對話（輸入姓名、出生年月日、居住地）
+            ====================================================================== -->
+            <section id="stepOnboarding" class="max-w-3xl mx-auto w-full transition-all duration-500">
+                <div class="bg-cosmic-800/80 backdrop-blur-xl rounded-3xl overflow-hidden gold-border-gradient gold-glow flex flex-col">
+
+                    <!-- 對話室頂部導覽列 -->
+                    <div class="bg-cosmic-900/95 border-b border-gold/30 px-5 sm:px-7 py-4 flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex items-center gap-3">
+                            <div class="w-11 h-11 rounded-full bg-gradient-to-br from-gold/30 via-cosmic-800 to-purple-900/60 border border-gold flex items-center justify-center text-xl shadow-md">
+                                🔮
+                            </div>
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <h2 class="text-base sm:text-lg font-bold text-gold-light">星辰引導師．阿斯特拉</h2>
+                                    <span class="inline-flex items-center gap-1.5 text-[11px] text-emerald-300 bg-emerald-950/80 border border-emerald-500/40 px-2.5 py-0.5 rounded-full">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span> 靈魂校準中
+                                    </span>
+                                </div>
+                                <p class="text-xs text-gold-light/65">建立專屬星盤與生命靈數共振連結，讓 78 張塔羅更精準回應您的現況</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-2">
+                            <button
+                                type="button"
+                                id="loadSavedProfileBtn"
+                                onclick="loadSavedUserProfile()"
+                                class="hidden text-xs bg-gold/20 hover:bg-gold/30 text-gold border border-gold/50 px-3 py-1.5 rounded-full transition"
+                            >
+                                ✨ 載入上次資料
+                            </button>
+                            <button
+                                type="button"
+                                onclick="skipOnboardingToSetup()"
+                                class="text-xs text-gold-light/65 hover:text-gold border border-gold/25 hover:border-gold/50 px-3 py-1.5 rounded-full transition"
+                            >
+                                略過直接占卜 ➔
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 對話訊息顯示區 -->
+                    <div id="chatMessagesContainer" class="p-5 sm:p-7 h-[350px] sm:h-[390px] overflow-y-auto space-y-4 bg-gradient-to-b from-cosmic-900/50 to-cosmic-800/35">
+                        <!-- 由 JS 動態生成引導師與求問者的對話氣泡 -->
+                    </div>
+
+                    <!-- 底部互動輸入控制區 -->
+                    <div id="chatInputArea" class="bg-cosmic-900/95 border-t border-gold/30 p-4 sm:p-5">
+
+                        <!-- 步驟 1：輸入姓名 -->
+                        <div id="chatStep1Name" class="space-y-2.5">
+                            <div class="flex items-center justify-between text-xs text-gold/85 px-1">
+                                <span>✦ 步驟 1 / 3：請告訴引導師您的稱呼或姓名</span>
+                                <span class="font-cinzel text-gold/60">Step 01 · Identity</span>
+                            </div>
+                            <div class="flex gap-2.5">
+                                <input
+                                    type="text"
+                                    id="onboardNameInput"
+                                    placeholder="請輸入您的姓名或暱稱（例如：林星辰 / Alex）..."
+                                    onkeydown="if(event.key === 'Enter') submitChatName()"
+                                    class="flex-grow bg-cosmic-800 border border-gold/40 focus:border-gold rounded-xl px-4 py-3 text-sm sm:text-base text-gold-light placeholder-gold-light/35 focus:outline-none focus:ring-2 focus:ring-gold/30"
+                                >
+                                <button
+                                    type="button"
+                                    onclick="submitChatName()"
+                                    class="bg-gradient-to-r from-gold-dark via-gold to-gold-dark text-cosmic-900 font-bold text-sm px-6 py-3 rounded-xl hover:brightness-110 transition flex-shrink-0 shadow"
+                                >
+                                    傳送 ➔
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 步驟 2：輸入出生年月日 -->
+                        <div id="chatStep2Dob" class="hidden space-y-2.5">
+                            <div class="flex items-center justify-between text-xs text-gold/85 px-1">
+                                <span>✦ 步驟 2 / 3：選擇您的出生年月日（自動推算太陽星座與生命靈數）</span>
+                                <span class="font-cinzel text-gold/60">Step 02 · Natal Resonance</span>
+                            </div>
+                            <div class="flex flex-col sm:flex-row gap-2.5">
+                                <input
+                                    type="date"
+                                    id="onboardDobInput"
+                                    value="1996-08-18"
+                                    max="2026-12-31"
+                                    min="1930-01-01"
+                                    onkeydown="if(event.key === 'Enter') submitChatDob()"
+                                    class="flex-grow bg-cosmic-800 border border-gold/40 focus:border-gold rounded-xl px-4 py-3 text-sm sm:text-base text-gold-light focus:outline-none focus:ring-2 focus:ring-gold/30 [color-scheme:dark]"
+                                >
+                                <button
+                                    type="button"
+                                    onclick="submitChatDob()"
+                                    class="bg-gradient-to-r from-gold-dark via-gold to-gold-dark text-cosmic-900 font-bold text-sm px-6 py-3 rounded-xl hover:brightness-110 transition flex-shrink-0 shadow"
+                                >
+                                    確認生辰 ➔
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 步驟 3：輸入居住地 -->
+                        <div id="chatStep3Location" class="hidden space-y-3">
+                            <div class="flex items-center justify-between text-xs text-gold/85 px-1">
+                                <span>✦ 步驟 3 / 3：您目前所在的居住地（連結當下土地磁場）</span>
+                                <span class="font-cinzel text-gold/60">Step 03 · Grounding</span>
+                            </div>
+                            <div class="flex flex-wrap gap-1.5">
+                                <button type="button" onclick="quickSelectLocation('台北市')" class="text-xs bg-cosmic-800 hover:bg-gold/25 text-gold-light border border-gold/30 px-3 py-1 rounded-full transition">📍 台北市</button>
+                                <button type="button" onclick="quickSelectLocation('新北市')" class="text-xs bg-cosmic-800 hover:bg-gold/25 text-gold-light border border-gold/30 px-3 py-1 rounded-full transition">📍 新北市</button>
+                                <button type="button" onclick="quickSelectLocation('桃園市')" class="text-xs bg-cosmic-800 hover:bg-gold/25 text-gold-light border border-gold/30 px-3 py-1 rounded-full transition">📍 桃園市</button>
+                                <button type="button" onclick="quickSelectLocation('新竹縣市')" class="text-xs bg-cosmic-800 hover:bg-gold/25 text-gold-light border border-gold/30 px-3 py-1 rounded-full transition">📍 新竹縣市</button>
+                                <button type="button" onclick="quickSelectLocation('台中市')" class="text-xs bg-cosmic-800 hover:bg-gold/25 text-gold-light border border-gold/30 px-3 py-1 rounded-full transition">📍 台中市</button>
+                                <button type="button" onclick="quickSelectLocation('台南市')" class="text-xs bg-cosmic-800 hover:bg-gold/25 text-gold-light border border-gold/30 px-3 py-1 rounded-full transition">📍 台南市</button>
+                                <button type="button" onclick="quickSelectLocation('高雄市')" class="text-xs bg-cosmic-800 hover:bg-gold/25 text-gold-light border border-gold/30 px-3 py-1 rounded-full transition">📍 高雄市</button>
+                                <button type="button" onclick="quickSelectLocation('海外 / 其他地區')" class="text-xs bg-cosmic-800 hover:bg-gold/25 text-gold-light border border-gold/30 px-3 py-1 rounded-full transition">🌏 海外 / 其他</button>
+                            </div>
+                            <div class="flex gap-2.5">
+                                <input
+                                    type="text"
+                                    id="onboardLocationInput"
+                                    placeholder="點擊上方城市或自行輸入居住地（例如：台北市松山區）..."
+                                    onkeydown="if(event.key === 'Enter') submitChatLocation()"
+                                    class="flex-grow bg-cosmic-800 border border-gold/40 focus:border-gold rounded-xl px-4 py-3 text-sm sm:text-base text-gold-light placeholder-gold-light/35 focus:outline-none focus:ring-2 focus:ring-gold/30"
+                                >
+                                <button
+                                    type="button"
+                                    onclick="submitChatLocation()"
+                                    class="bg-gradient-to-r from-gold-dark via-gold to-gold-dark text-cosmic-900 font-bold text-sm px-6 py-3 rounded-xl hover:brightness-110 transition flex-shrink-0 shadow"
+                                >
+                                    完成校準 ✦
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 步驟 4：校準完成，準備進入選牌占卜 -->
+                        <div id="chatStep4Complete" class="hidden text-center py-1">
+                            <button
+                                type="button"
+                                onclick="proceedToSetupStage()"
+                                class="w-full sm:w-auto min-w-[280px] bg-gradient-to-r from-gold-dark via-gold to-gold-dark hover:brightness-110 text-cosmic-900 font-bold text-base py-3.5 px-10 rounded-full shadow-lg hover:shadow-gold/30 transition-all transform hover:-translate-y-0.5"
+                            >
+                                進入星辰牌陣與抽牌占卜 ➔
+                            </button>
+                        </div>
+
+                    </div>
+                </div>
+            </section>
+
+            <!-- =====================================================================
+                 階段一 (Step 1)：設定占卜問題、牌組模式與經典牌陣
+            ====================================================================== -->
+            <section id="stepSetup" class="hidden max-w-4xl mx-auto w-full transition-all duration-500">
+                <div class="bg-cosmic-800/75 backdrop-blur-xl rounded-3xl p-6 sm:p-8 gold-border-gradient gold-glow space-y-7">
+
+                    <!-- 求問者星盤能量名片 -->
+                    <div id="querentProfileBanner" class="bg-cosmic-900/90 border border-gold/40 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="flex items-center gap-3.5">
+                            <div class="w-11 h-11 rounded-full bg-gold/15 border border-gold/55 flex items-center justify-center text-xl flex-shrink-0">
+                                🪪
+                            </div>
+                            <div class="text-xs sm:text-sm">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="font-bold text-gold-light" id="bannerQuerentName">求問者：神秘旅人</span>
+                                    <span class="bg-gold/15 border border-gold/35 text-gold px-2.5 py-0.5 rounded-full text-[11px]" id="bannerQuerentAstro">星盤未校準</span>
+                                </div>
+                                <div class="text-gold-light/65 text-xs mt-1" id="bannerQuerentDetails">
+                                    點擊右側可隨時透過互動對話更新個人生辰與居住地
+                                </div>
+                            </div>
+                        </div>
+                        <button
+                            type="button"
+                            onclick="reopenOnboardingDialogue()"
+                            class="self-start sm:self-center text-xs bg-cosmic-800 hover:bg-gold/20 text-gold border border-gold/40 px-4 py-2 rounded-full transition flex-shrink-0"
+                        >
+                            💬 編輯個人資料
+                        </button>
+                    </div>
+
+                    <!-- 1. 問題輸入 -->
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between">
+                            <label for="questionInput" class="text-base sm:text-lg font-bold text-gold-light flex items-center gap-2">
+                                <span>🕯️</span> 一、默念並輸入您想請教塔羅的問題
+                            </label>
+                            <span class="text-xs font-cinzel text-gold/60 hidden sm:inline">Step 1 · Focus Intention</span>
+                        </div>
+                        <input
+                            type="text"
+                            id="questionInput"
+                            placeholder="例如：未來三個月我的事業轉職發展如何？／我與對象的感情接下來會怎麼走？"
+                            class="w-full bg-cosmic-900/90 border border-gold/40 focus:border-gold rounded-2xl px-4 py-3.5 text-sm sm:text-base text-gold-light placeholder-gold-light/35 focus:outline-none focus:ring-2 focus:ring-gold/30"
+                        >
+                        <!-- 快速帶入常見問題 -->
+                        <div class="flex flex-wrap items-center gap-2 pt-1">
+                            <span class="text-xs text-gold/70">靈感範例：</span>
+                            <button type="button" onclick="fillSampleQuestion('近期整體運勢與宇宙想給我的核心提醒是什麼？')" class="text-xs bg-cosmic-900/80 hover:bg-gold/20 text-gold-light/85 border border-gold/30 px-3 py-1 rounded-full transition">✨ 近期整體運勢指引</button>
+                            <button type="button" onclick="fillSampleQuestion('未來三個月我的事業發展與財務規劃該如何推進？')" class="text-xs bg-cosmic-900/80 hover:bg-gold/20 text-gold-light/85 border border-gold/30 px-3 py-1 rounded-full transition">💼 未來三個月事業發展</button>
+                            <button type="button" onclick="fillSampleQuestion('我與心儀對象之間的關係現況與未來發展趨勢為何？')" class="text-xs bg-cosmic-900/80 hover:bg-gold/20 text-gold-light/85 border border-gold/30 px-3 py-1 rounded-full transition">💞 感情關係互動趨勢</button>
+                            <button type="button" onclick="fillSampleQuestion('面對目前的兩個重要選擇（留在原職 vs 接受新機會），我該如何抉擇？')" class="text-xs bg-cosmic-900/80 hover:bg-gold/20 text-gold-light/85 border border-gold/30 px-3 py-1 rounded-full transition">⚖️ 重要人生二選一抉擇</button>
+                        </div>
+                    </div>
+
+                    <!-- 2. 牌組抽牌模式切換 -->
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-base sm:text-lg font-bold text-gold-light flex items-center gap-2">
+                                <span>🃏</span> 二、選擇占卜使用牌組範圍
+                            </h3>
+                            <span class="text-xs font-cinzel text-gold/60 hidden sm:inline">Step 2 · Arcana Scope</span>
+                        </div>
+                        <div id="deckModeContainer" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <!-- 由 JS 渲染三種牌組模式 -->
+                        </div>
+                    </div>
+
+                    <!-- 3. 選擇經典牌陣 -->
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-base sm:text-lg font-bold text-gold-light flex items-center gap-2">
+                                <span>🌌</span> 三、選擇經典塔羅占卜牌陣
+                            </h3>
+                            <span class="text-xs font-cinzel text-gold/60 hidden sm:inline">Step 3 · Sacred Spread</span>
+                        </div>
+                        <div id="spreadOptionsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                            <!-- 由 JS 渲染四大經典牌陣 -->
+                        </div>
+                    </div>
+
+                    <!-- 開始洗牌儀式按鈕 -->
+                    <div class="pt-3 text-center">
+                        <button
+                            type="button"
+                            onclick="startShufflingRitual()"
+                            class="w-full sm:w-auto min-w-[290px] bg-gradient-to-r from-gold-dark via-gold to-gold-dark hover:brightness-110 text-cosmic-900 font-bold text-base sm:text-lg py-4 px-10 rounded-full shadow-xl hover:shadow-gold/30 transition-all transform hover:-translate-y-0.5"
+                        >
+                            🔮 凝神靜心．開始洗牌儀式
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- =====================================================================
+                 階段二 (Step 2)：洗牌與能量冥想儀式過渡畫面
+            ====================================================================== -->
+            <section id="stepShuffling" class="hidden flex-col items-center justify-center py-12 text-center">
+                <div class="relative w-44 h-56 mb-8 flex items-center justify-center">
+                    <div class="absolute w-28 h-44 rounded-2xl mystic-card-back shadow-2xl shuffle-card-1 flex items-center justify-center text-3xl text-gold">✦</div>
+                    <div class="absolute w-28 h-44 rounded-2xl mystic-card-back shadow-2xl shuffle-card-2 flex items-center justify-center text-3xl text-gold">☽</div>
+                    <div class="absolute w-28 h-44 rounded-2xl mystic-card-back shadow-2xl shuffle-card-3 flex items-center justify-center text-3xl text-gold">☀</div>
+                </div>
+                <h2 class="text-xl sm:text-2xl font-bold text-gold-light mb-2 tracking-wide">正在為您洗牌並注入星辰直覺能量...</h2>
+                <p id="shufflingQuestionEcho" class="text-sm text-gold/80 max-w-md mx-auto mb-6 px-4"></p>
+                <div class="flex items-center gap-2 text-xs text-gold-light/60">
+                    <span class="w-2 h-2 rounded-full bg-gold animate-ping"></span>
+                    <span>Fisher-Yates 量子隨機排列與正逆位磁場校準中</span>
+                </div>
+            </section>
+
+            <!-- =====================================================================
+                 階段三 (Step 3)：互動抽牌桌、3D 翻牌與深度占卜結果分析報告
+            ====================================================================== -->
+            <section id="stepReading" class="hidden flex-col space-y-8 w-full">
+
+                <!-- 占卜狀態頂部橫幅 -->
+                <div class="bg-cosmic-800/80 backdrop-blur-md border border-gold/35 rounded-2xl p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <div class="space-y-1.5">
+                        <div class="flex flex-wrap items-center gap-2 text-xs tracking-wider">
+                            <span id="readingQuerentBadge" class="bg-purple-950/85 border border-purple-400/40 px-2.5 py-0.5 rounded-full text-purple-200 font-semibold">求問者</span>
+                            <span id="activeSpreadBadge" class="bg-gold/15 border border-gold/40 px-2.5 py-0.5 rounded-full text-gold font-semibold">牌陣名稱</span>
+                            <span id="activeDeckModeBadge" class="bg-cosmic-900 border border-gold/30 px-2.5 py-0.5 rounded-full text-gold-light/80">78張全牌組</span>
+                            <span id="drawProgressText" class="font-bold text-white bg-cosmic-900/90 px-2.5 py-0.5 rounded-full border border-white/15">已抽取 0 / 3 張</span>
+                        </div>
+                        <p id="activeQuestionDisplay" class="text-sm sm:text-base text-gold-light font-semibold"></p>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button
+                            type="button"
+                            id="autoDrawBtn"
+                            onclick="autoDrawRemaining()"
+                            class="text-xs sm:text-sm bg-gold/20 hover:bg-gold/30 text-gold border border-gold/50 px-3.5 py-2 rounded-xl transition font-medium"
+                        >
+                            ✨ 隨機代抽剩餘牌卡
+                        </button>
+                        <button
+                            type="button"
+                            id="flipAllBtn"
+                            onclick="flipAllDrawnCards()"
+                            class="hidden text-xs sm:text-sm bg-gradient-to-r from-gold-dark to-gold text-cosmic-900 font-bold px-4 py-2 rounded-xl hover:brightness-110 transition shadow"
+                        >
+                            👁️ 一鍵全數翻開
+                        </button>
+                        <button
+                            type="button"
+                            onclick="resetDivination()"
+                            class="text-xs sm:text-sm bg-cosmic-900 hover:bg-cosmic-700 text-gold-light/80 border border-gold/30 px-3.5 py-2 rounded-xl transition"
+                        >
+                            ↻ 重新占卜
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 互動抽牌扇形牌列區（尚未抽滿時顯示） -->
+                <div id="deckSelectionArea" class="bg-cosmic-800/60 backdrop-blur-md border border-gold/30 rounded-3xl p-5 sm:p-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                        <div>
+                            <h3 class="text-base sm:text-lg font-bold text-gold-light flex items-center gap-2">
+                                <span>🃏</span> 請憑第一直覺從牌陣中點選 <span id="remainingDrawCount" class="text-gold underline">3</span> 張牌卡
+                            </h3>
+                            <p class="text-xs text-gold-light/65 mt-0.5">每張牌背皆已隨機賦予正位或逆位能量，跟隨內心感應點擊抽取</p>
+                        </div>
+                        <span class="text-xs text-gold/70 font-cinzel" id="deckPoolCountLabel">Deck Pool: 78 Cards</span>
+                    </div>
+
+                    <div id="cardFanContainer" class="flex items-center overflow-x-auto py-5 px-3 gap-2 sm:gap-2.5 min-h-[155px]">
+                        <!-- 由 JS 動態生成可點擊抽牌的神秘牌背 -->
+                    </div>
+                </div>
+
+                <!-- 牌陣展示與 3D 翻牌舞台 -->
+                <div class="bg-cosmic-800/55 backdrop-blur-md border border-gold/30 rounded-3xl p-5 sm:p-8">
+                    <div class="text-center mb-6">
+                        <span class="text-xs font-cinzel tracking-widest text-gold/75 uppercase">Sacred Spread Table</span>
+                        <h3 id="spreadTableTitle" class="text-lg sm:text-xl font-bold text-gold-light mt-1">牌陣展開舞台</h3>
+                        <p id="spreadInstructionHint" class="text-xs sm:text-sm text-gold/80 mt-1">請先從上方牌堆抽取對應數量的牌卡</p>
+                    </div>
+
+                    <div id="spreadSlotsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 justify-items-center">
+                        <!-- 由 JS 動態生成各牌陣位置槽位與 3D 翻牌卡片 -->
+                    </div>
+                </div>
+
+                <!-- 深度占卜結果分析報告（所有牌翻開後自動展開） -->
+                <div id="readingResultPanel" class="hidden space-y-8 animate-fade-in">
+                    <div class="bg-cosmic-800/80 backdrop-blur-xl rounded-3xl p-6 sm:p-9 gold-border-gradient gold-glow">
+
+                        <!-- 報告標頭與一鍵複製按鈕 -->
+                        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-gold/30 pb-6 mb-8">
+                            <div>
+                                <div class="text-xs font-cinzel text-gold tracking-widest uppercase mb-1">Divination Synthesis & Guidance</div>
+                                <h2 id="reportMainHeading" class="text-2xl sm:text-3xl font-bold text-gold-light flex items-center gap-2.5">
+                                    <span>📜</span> 塔羅星辰深度解讀報告
+                                </h2>
+                                <p id="reportQuerentSubline" class="text-xs sm:text-sm text-gold/85 mt-1.5"></p>
+                            </div>
+                            <div class="flex flex-wrap gap-3">
+                                <button
+                                    type="button"
+                                    onclick="copyReadingSummary()"
+                                    class="bg-gradient-to-r from-gold-dark via-gold to-gold-dark hover:brightness-110 text-cosmic-900 font-bold text-xs sm:text-sm px-5 py-3 rounded-xl shadow-lg transition flex items-center gap-2"
+                                >
+                                    <span>📋</span> 一鍵複製完整占卜報告
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 能量統計儀表板（大小秘儀比例 / 四元素分佈 / 正逆位流向） -->
+                        <div id="energyStatsDashboard" class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+                            <!-- 由 JS 渲染 -->
+                        </div>
+
+                        <!-- 綜合深度分析引擎區塊（個人命理校準 + 牌陣推演 + 五維度能量條 + 元素診斷 + 三大領域 + 行動建議） -->
+                        <div id="overallSynthesisBox" class="space-y-6 mb-10">
+                            <!-- 由 JS 渲染 -->
+                        </div>
+
+                        <!-- 單張牌卡逐一深度解析 -->
+                        <div class="space-y-4">
+                            <div class="flex items-center justify-between border-b border-gold/25 pb-3">
+                                <h3 class="text-lg sm:text-xl font-bold text-gold-light flex items-center gap-2">
+                                    <span>🔮</span> 各牌陣位置逐牌深度解析
+                                </h3>
+                                <span class="text-xs font-cinzel text-gold/65">Card-by-Card Breakdown</span>
+                            </div>
+                            <div id="detailedCardsAnalysis" class="space-y-5">
+                                <!-- 由 JS 渲染每張抽出的牌卡詳解 -->
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+            </section>
+
+        </main>
+
+        <!-- 頁尾 -->
+        <footer class="mt-12 pt-5 border-t border-gold/20 text-center text-xs text-gold-light/50 flex flex-col sm:flex-row items-center justify-between gap-2">
+            <span>✦ 星辰秘境塔羅占卜 ｜ 完整 78 張偉特塔羅系統</span>
+            <span>塔羅牌反映當下能量流向與潛意識投射，您的自由意志永遠是創造未來的最終鑰匙</span>
+        </footer>
+    </div>
+
+    <!-- =====================================================================
+         78 張全牌義圖鑑檢索彈窗 Modal
+    ====================================================================== -->
+    <div id="encyclopediaModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-md p-4">
+        <div class="bg-cosmic-900 border border-gold/50 rounded-3xl max-w-5xl w-full max-h-[88vh] flex flex-col overflow-hidden shadow-2xl">
+            <!-- 彈窗頂部 -->
+            <div class="p-5 sm:p-6 border-b border-gold/30 flex items-center justify-between gap-4 bg-cosmic-800/90">
+                <div>
+                    <div class="text-[11px] font-cinzel text-gold tracking-widest uppercase">Complete 78 Rider-Waite Tarot Compendium</div>
+                    <h2 class="text-lg sm:text-2xl font-bold text-gold-light flex items-center gap-2">
+                        <span>📖</span> 78 張偉特塔羅全牌義圖鑑檢索
+                    </h2>
+                </div>
+                <button
+                    type="button"
+                    onclick="closeEncyclopediaModal()"
+                    class="w-10 h-10 rounded-full bg-cosmic-900 hover:bg-gold/20 border border-gold/40 text-gold flex items-center justify-center text-lg transition"
+                >
+                    ✕
+                </button>
+            </div>
+
+            <!-- 篩選與搜尋列 -->
+            <div class="p-4 sm:px-6 bg-cosmic-900/95 border-b border-gold/20 flex flex-col md:flex-row gap-3 justify-between">
+                <div id="galleryCategoryTabs" class="flex flex-wrap gap-1.5">
+                    <!-- 由 JS 渲染分類按鈕 -->
+                </div>
+                <input
+                    type="text"
+                    id="gallerySearchInput"
+                    oninput="renderArcanaGallery()"
+                    placeholder="搜尋牌名、關鍵字或牌義（例如：愚者、戀人、權杖王牌、逆位...）"
+                    class="w-full md:w-72 bg-cosmic-800 border border-gold/35 focus:border-gold rounded-xl px-3.5 py-2 text-xs sm:text-sm text-gold-light placeholder-gold-light/40 focus:outline-none"
+                >
+            </div>
+
+            <!-- 圖鑑卡片列表 -->
+            <div id="arcanaGalleryGrid" class="p-5 sm:p-6 overflow-y-auto grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- 由 JS 渲染 78 張牌卡圖鑑 -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * ============================================================================
+         * 1. 星空粒子畫布特效
+         * ============================================================================
+         */
+        (function initStarfield() {
+            const canvas = document.getElementById("starfieldCanvas");
+            const ctx = canvas.getContext("2d");
+            let stars = [];
+
+            function resize() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+                const count = Math.min(160, Math.floor((canvas.width * canvas.height) / 9000));
+                stars = Array.from({ length: count }, () => ({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    r: Math.random() * 1.5 + 0.3,
+                    alpha: Math.random(),
+                    speed: (Math.random() * 0.015 + 0.004) * (Math.random() > 0.5 ? 1 : -1)
+                }));
+            }
+
+            function draw() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                for (const s of stars) {
+                    s.alpha += s.speed;
+                    if (s.alpha > 1 || s.alpha < 0.15) s.speed *= -1;
+                    ctx.beginPath();
+                    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(245, 230, 184, ${Math.max(0.1, Math.min(0.95, s.alpha))})`;
+                    ctx.fill();
+                }
+                requestAnimationFrame(draw);
+            }
+
+            window.addEventListener("resize", resize);
+            resize();
+            draw();
+        })();
+
+        /**
+         * ============================================================================
+         * 2. 完整 78 張偉特塔羅牌組資料庫 (22大阿爾克那 + 56小阿爾克那)
+         * ============================================================================
+         */
+        const MAJOR_ARCANA_DATA = [
+            { id: "M00", num: "0", rankValue: 0, arcana: "MAJOR", suitName: "大阿爾克那", elementKey: "AIR", element: "風元素 · 天王星", name: "愚者", en: "The Fool", icon: "🃏", uprightKw: "純真啟程、無限潛能、信任直覺、自由冒險", reversedKw: "魯莽衝動、逃避責任、缺乏規劃、盲目冒險", uprightDesc: "站在懸崖邊卻仰望星空的旅人，象徵全新的生命週期正要展開。宇宙鼓勵你放下過度計算與恐懼，帶著好奇心與赤子之心踏出第一步。", reversedDesc: "可能因為一時衝動而忽略現實風險，或因害怕承擔後果而遲遲不敢做出承諾。建議先檢視腳下步伐是否穩固再出發。", love: "一段充滿新鮮感與自由氣息的緣分；逆位需留意關係是否缺乏穩定承諾。", career: "適合嘗試跨界新領域或創業發想；逆位提醒切勿在未評估風險前貿然離職。", timing: "能量處於萌芽起點，適合立即播種與嘗試，結果將在未來逐步顯化。" },
+            { id: "M01", num: "I", rankValue: 1, arcana: "MAJOR", suitName: "大阿爾克那", elementKey: "AIR", element: "風元素 · 水星", name: "魔術師", en: "The Magician", icon: "🪄", uprightKw: "顯化創造、資源齊備、溝通掌握、主動出擊", reversedKw: "才華受阻、溝通誤導、能量分散、猶豫不決", uprightDesc: "桌上擺滿權杖、聖杯、寶劍與錢幣，代表你已擁有實現目標所需的一切工具與能力。現在是將想法轉化為具體行動的最佳時刻。", reversedDesc: "能力與資源雖在手邊，但可能因自信不足、三心二意或溝通失焦而無法發揮實力，需謹防表面華麗卻缺乏實質的承諾。", love: "主動表達魅力與心意能迅速拉近距離；逆位需留意言語真誠度與過度包裝。", career: "企劃提案、談判與新專案啟動極為有利；逆位需集中火力避免同時開太多戰線。", timing: "時機已經成熟，主動權完全掌握在你手中，行動越快顯化越迅速。" },
+            { id: "M02", num: "II", rankValue: 2, arcana: "MAJOR", suitName: "大阿爾克那", elementKey: "WATER", element: "水元素 · 月亮", name: "女祭司", en: "The High Priestess", icon: "🌙", uprightKw: "深層直覺、靜觀其變、內在智慧、隱藏真相", reversedKw: "直覺受蔽、情緒壓抑、秘密曝光、過度疏離", uprightDesc: "端坐於黑白雙柱之間的守護者，提醒你答案不在外界的喧囂中，而在你內心深處的靜謐直覺裡。此刻宜靜不宜動，細心觀察細節。", reversedDesc: "可能忽略了內在警訊，或因過度壓抑真實感受而產生焦慮。某些隱藏在檯面下的資訊即將浮現，需冷靜面對。", love: "精神層面的默契比外在熱烈更重要，適合先保持優雅觀察；逆位需打破冷戰與猜忌。", career: "適合幕後研究、策略分析與進修充電，暫緩公開重大底牌。", timing: "目前處於醞釀與觀察期，答案尚未完全明朗，不宜急躁催促。" },
+            { id: "M03", num: "III", rankValue: 3, arcana: "MAJOR", suitName: "大阿爾克那", elementKey: "EARTH", element: "土元素 · 金星", name: "皇后", en: "The Empress", icon: "👑", uprightKw: "豐盛滋養、美感創造、情感溫柔、孕育收穫", reversedKw: "過度依賴、情緒勒索、創意枯竭、奢華浪費", uprightDesc: "象徵大地母親般的豐饒與愛意，無論是情感關係、藝術創作或物質生活，都正進入充滿生機與滋養的繁榮階段。", reversedDesc: "可能因為過度付出或控制欲而讓彼此感到窒息，亦或是忽略了自我照顧導致身心耗竭。需重新找回愛自己與愛他人的平衡。", love: "充滿浪漫、包容與吸引力的甜蜜期，利於升溫或進入穩定伴侶關係。", career: "作品、品牌或長期經營的專案將迎來實質豐收與貴人賞識。", timing: "如同春夏之交的繁花盛開，順勢滋養便能自然迎來美好成果。" },
+            { id: "M04", num: "IV", rankValue: 4, arcana: "MAJOR", suitName: "大阿爾克那", elementKey: "FIRE", element: "火元素 · 牡羊座", name: "皇帝", en: "The Emperor", icon: "🏛️", uprightKw: "秩序權威、穩固結構、理性決斷、責任擔當", reversedKw: "固執專制、控制過度、缺乏彈性、權威動搖", uprightDesc: "代表建立規則、扛起責任與長遠佈局的力量。現在需要你以冷靜務實的策略與自律精神，為混亂的局面建立穩固秩序。", reversedDesc: "過於強硬或一意孤行容易引發抗拒，也可能在關鍵決策上顯得優柔寡斷、逃避責任。需學習剛柔並濟。", love: "可靠且具保護欲的穩定能量，但逆位提醒別把伴侶當成下屬來指揮。", career: "利於管理職責、制度建立、合約簽署與與高層主管洽談合作。", timing: "需要循序漸進、按部就班累積實力，短期內不易有捷徑但基礎極穩。" },
+            { id: "M05", num: "V", rankValue: 5, arcana: "MAJOR", suitName: "大阿爾克那", elementKey: "EARTH", element: "土元素 · 金牛座", name: "教皇", en: "The Hierophant", icon: "🔑", uprightKw: "傳統智慧、貴人指導、精神信仰、體制承諾", reversedKw: "打破常規、盲從教條、價值觀衝突、叛逆獨立", uprightDesc: "象徵正統體制、導師指引與共同信念。遵循既有規範或向經驗豐富的前輩請益，將為你帶來穩妥且受祝福的方向。", reversedDesc: "傳統框架已無法滿足你的靈魂需求，這是一股鼓勵你獨立思考、走出非典型路線的能量，但需留意與長輩或體制的摩擦。", love: "朝向正式承諾、見家長或婚姻邁進；逆位則可能面臨世俗眼光或價值觀磨合。", career: "適合在大型機構發展、考取專業證照或尋求業界導師協助。", timing: "跟隨既有節奏與制度推進最為順利，急於打破規則反而易生波折。" },
+            { id: "M06", num: "VI", rankValue: 6, arcana: "MAJOR", suitName: "大阿爾克那", elementKey: "AIR", element: "風元素 · 雙子座", name: "戀人", en: "The Lovers", icon: "💞", uprightKw: "靈魂契合、重要抉擇、真誠結合、價值共鳴", reversedKw: "關係失衡、逃避選擇、價值觀分歧、誘惑動搖", uprightDesc: "不僅代表深厚的情感連結，也象徵站在人生十字路口時，必須依據內心最真實的價值觀做出無悔選擇。", reversedDesc: "內心在理智與情感之間拉扯，或關係中出現溝通不對等與信任考驗。切勿為了討好他人而違背本心。", love: "極具宿命感與吸引力的雙向奔赴；逆位提醒先釐清彼此真實需求再做決定。", career: "象徵志同道合的合夥關係或關鍵職業選擇，誠實面對內心熱愛是關鍵。", timing: "關鍵抉擇點已到來，一旦做出真誠決定，後續發展將迅速展開。" },
+            { id: "M07", num: "VII", rankValue: 7, arcana: "MAJOR", suitName: "大阿爾克那", elementKey: "WATER", element: "水元素 · 巨蟹座", name: "戰車", en: "The Chariot", icon: "🛡️", uprightKw: "意志勝利、突破障礙、專注衝刺、駕馭對立", reversedKw: "方向失控、急躁受挫、內在拉扯、動力耗竭", uprightDesc: "駕馭黑白雙獅的戰士，憑藉堅定意志力與高度自律克服矛盾並凱旋而歸。只要鎖定目標全力以赴，勝利就在前方。", reversedDesc: "內在理智與情緒尚未統合，導致行動方向偏離或因過於急進而遭遇阻礙。暫時停下調整韁繩比盲目加速更重要。", love: "積極主動的追求與關係推進；逆位則需防止因好勝心或情緒化傷及彼此。", career: "業績衝刺、競爭專案或跨出舒適圈的絕佳時機，勝負取決於專注度。", timing: "發展節奏快速且充滿動能，適合果斷執行、全力推進。" },
+            { id: "M08", num: "VIII", rankValue: 8, arcana: "MAJOR", suitName: "大阿爾克那", elementKey: "FIRE", element: "火元素 · 獅子座", name: "力量", en: "Strength", icon: "🦁", uprightKw: "以柔克剛、內在勇氣、慈悲包容、自信掌控", reversedKw: "自我懷疑、情緒失控、軟弱退縮、過度焦慮", uprightDesc: "真正的力量並非蠻力對抗，而是以溫柔、耐心與堅定的自信馴服內心的恐懼與外界的阻力。", reversedDesc: "近期可能感到信心動搖，或因為壓抑過久而出現情緒爆發。請先接納自己的脆弱，重新找回內在安定感。", love: "透過理解與包容化解彼此稜角，關係展現深厚的韌性與信任。", career: "面對難纏客戶或高壓任務時，展現高情商與耐心將讓你贏得最終尊重。", timing: "需要持續穩定的耐心經營，溫和而堅定地推進終會水到渠成。" },
+            { id: "M09", num: "IX", rankValue: 9, arcana: "MAJOR", suitName: "大阿爾克那", elementKey: "EARTH", element: "土元素 · 處女座", name: "隱者", en: "The Hermit", icon: "🕯️", uprightKw: "內省沉澱、追求真理、獨處智慧、指引明燈", reversedKw: "孤僻封閉、逃避現實、過度鑽牛角尖、孤獨感", uprightDesc: "提著星辰明燈獨行於雪山之巔，提醒你暫時抽離外界紛擾，透過深度思考與自我對話，為下一階段找到清晰方向。", reversedDesc: "過度的自我封閉可能讓你與外界支持系統脫節，或陷入無止盡的胡思亂想。適度向信任的人敞開心扉會有幫助。", love: "需要個人空間思考關係本質；逆位提醒避免冷漠疏離讓伴侶感到被拒於門外。", career: "適合獨立研究、複盤檢討、深耕專業技術，不宜盲目跟風擴張。", timing: "步調放緩的沉澱期，答案需要時間靜心梳理，切忌操之過急。" },
+            { id: "M10", num: "X", rankValue: 10, arcana: "MAJOR", suitName: "大阿爾克那", elementKey: "FIRE", element: "火元素 · 木星", name: "命運之輪", en: "Wheel of Fortune", icon: "🎡", uprightKw: "幸運轉折、順勢而為、契機降臨、週期更迭", reversedKw: "運勢停滯、抗拒改變、意外波折、時機未到", uprightDesc: "宇宙之輪正朝向有利於你的方向轉動！意想不到的好機會、貴人或轉折點即將出現，保持開放心態迎接變化。", reversedDesc: "外在環境出現暫時性的延遲或重複的課題，提醒你別執著於控制無法掌控的事物，順應週期調整策略即可渡過。", love: "緣分出現令人驚喜的轉機或新邂逅；逆位則可能舊課題重演，需打破慣性模式。", career: "職場環境或專案迎來重大轉折點，敏銳捕捉趨勢者將脫穎而出。", timing: "變化來得又快又突然，務必保持彈性隨時準備接住新契機。" },
+            { id: "M11", num: "XI", rankValue: 11, arcana: "MAJOR", suitName: "大阿爾克那", elementKey: "AIR", element: "風元素 · 天秤座", name: "正義", en: "Justice", icon: "⚖️", uprightKw: "公平因果、客觀理智、契約法律、誠實面對", reversedKw: "偏頗不公、逃避責任、決策失準、法律糾紛", uprightDesc: "手持利劍與天秤，象徵種瓜得瓜的宇宙法則。過去的努力與選擇都將獲得公正的回報，此刻需要完全客觀理性的判斷。", reversedDesc: "可能面臨不公平的對待，或是自己正在逃避某個必須承擔的責任。審視內心是否存有偏見，並留意合約細節。", love: "強調平等付出與理性溝通的關係；逆位需檢視雙方是否長期失衡。", career: "利於簽約、法務審核、績效評估與公正談判，事實勝於雄辯。", timing: "結果與你過去投入的因直接相關，因果清晰、不偏不倚。" },
+            { id: "M12", num: "XII", rankValue: 12, arcana: "MAJOR", suitName: "大阿爾克那", elementKey: "WATER", element: "水元素 · 海王星", name: "倒吊人", en: "The Hanged Man", icon: "🙃", uprightKw: "換位思考、暫停臣服、智慧犧牲、破框頓悟", reversedKw: "無謂掙扎、停滯不前、過度犧牲、固執己見", uprightDesc: "看似受困實則頭頂閃耀智慧光環。現在不是硬碰硬的時候，主動放慢腳步、用完全不同的角度看待困境，將帶來意想不到的頓悟。", reversedDesc: "陷入無意義的消耗與糾結中，既不願放手也無法前進。停止自我感動式的犧牲，勇敢做出調整才能解套。", love: "關係進入冷靜觀察或需要為彼此妥協的階段；逆位提醒別在單方面付出中委屈自己。", career: "專案暫時卡關反而是重新檢視策略的好機會，換個切入點就能突破。", timing: "短期內進展緩慢甚至停滯，需耐心等待視角轉換後才會重新啟動。" },
+            { id: "M13", num: "XIII", rankValue: 13, arcana: "MAJOR", suitName: "大阿爾克那", elementKey: "WATER", element: "水元素 · 天蠍座", name: "死神", en: "Death", icon: "🦋", uprightKw: "徹底結束、破繭重生、告別過去、深刻蛻變", reversedKw: "抗拒放手、拖泥帶水、恐懼改變、停滯腐朽", uprightDesc: "象徵某個舊階段、舊習慣或不再適合你的事物必須徹底落幕，唯有勇敢清空雙手，嶄新的生命曙光才能升起。", reversedDesc: "明知一段關係或處境已經結束，卻因恐懼未知而緊抓不放，導致痛苦延長。接納改變是重生的唯一途徑。", love: "舊有相處模式的終結與關係重生，或是徹底告別錯的人迎接新生。", career: "結束舊職務、轉型或淘汰無效業務，斷捨離後將迎來全新賽道。", timing: "先破後立的轉折期，結束得越乾脆，新局開啟得越迅速。" },
+            { id: "M14", num: "XIV", rankValue: 14, arcana: "MAJOR", suitName: "大阿爾克那", elementKey: "FIRE", element: "火元素 · 射手座", name: "節制", en: "Temperance", icon: "🏺", uprightKw: "和諧融合、中庸平衡、療癒淨化、耐心調適", reversedKw: "失衡極端、急躁衝突、溝通失調、能量耗損", uprightDesc: "天使將兩只聖杯中的水流交融，象徵透過耐心的協調、溝通與資源整合，將對立的元素轉化為更美好的新局。", reversedDesc: "生活或情緒陷入過度極端與失衡狀態，可能因為急於求成而破壞了原本的和諧。放慢呼吸重新校準節奏。", love: "細水長流、心靈契合且互相療癒的良性互動，適合深度坦誠溝通。", career: "跨部門協調、資源整合與長期合作進展順利，展現卓越的調和能力。", timing: "屬於漸入佳境的緩步上升期，需要時間細火慢燉。" },
+            { id: "M15", num: "XV", rankValue: 15, arcana: "MAJOR", suitName: "大阿爾克那", elementKey: "EARTH", element: "土元素 · 摩羯座", name: "惡魔", en: "The Devil", icon: "⛓️", uprightKw: "執念誘惑、物質慾望、束縛依賴、野心驅動", reversedKw: "掙脫枷鎖、覺醒戒斷、重獲自由、看破幻象", uprightDesc: "提醒你檢視是否被金錢、慾望、恐懼或一段不健康的關係所捆綁。其實頸上的鎖鏈十分寬鬆，只要你願意隨時可以掙脫。", reversedDesc: "你正在看清過去執念的真相，並開始鼓起勇氣切斷消耗能量的依賴關係與壞習慣，自由與清明即將回歸。", love: "強烈的肉體或情感吸引力，但需警惕佔有欲與控制；逆位代表走出有毒關係。", career: "對權力與財富的強烈野心可轉化為動力，但切忌游走灰色地帶或過度過勞。", timing: "若不主動覺察並打破慣性，現況容易陷入重複循環。" },
+            { id: "M16", num: "XVI", rankValue: 16, arcana: "MAJOR", suitName: "大阿爾克那", elementKey: "FIRE", element: "火元素 · 火星", name: "高塔", en: "The Tower", icon: "⚡", uprightKw: "突發劇變、打破假象、震撼覺醒、重建根基", reversedKw: "延遲崩塌、恐懼變動、內部震盪、逃避危機", uprightDesc: "閃電擊中建立在虛假基礎上的高塔，雖然過程帶來震撼與衝擊，卻是宇宙幫你徹底清除隱患、重建真實人生的契機。", reversedDesc: "你已預感到某些結構不再穩固卻試圖硬撐，或正在經歷一場較溫和的內部調整。主動改革能大幅減輕衝擊。", love: "隱藏的問題可能突然爆發，帶來震撼性的真相與關係重整。", career: "組織異動、計畫突變或意外消息，保持冷靜應變才能在廢墟中看見新機。", timing: "變化突如其來且無法阻擋，宜順勢清理舊局、重新打地基。" },
+            { id: "M17", num: "XVII", rankValue: 17, arcana: "MAJOR", suitName: "大阿爾克那", elementKey: "AIR", element: "風元素 · 水瓶座", name: "星星", en: "The Star", icon: "⭐", uprightKw: "希望曙光、心靈療癒、靈感湧現、真誠純粹", reversedKw: "信心動搖、希望落空、自我設限、靈感枯竭", uprightDesc: "暴風雨過後的寧靜星空，帶來深層的平靜、療癒與希望。你正走在與靈魂使命一致的道路上，保持信任與真誠即可發光。", reversedDesc: "暫時的挫折讓你對未來產生懷疑，甚至覺得夢想遙不可及。請把目光拉回當下，重新點亮內心那顆微小的星光。", love: "經歷波折後的溫柔療癒與真誠相待，對未來充滿美好憧憬。", career: "創意設計、身心靈、公眾影響力與長期願景獲得宇宙祝福與貴人青睞。", timing: "充滿希望的復甦與上升期，美好的願景正在穩步靠近。" },
+            { id: "M18", num: "XVIII", rankValue: 18, arcana: "MAJOR", suitName: "大阿爾克那", elementKey: "WATER", element: "水元素 · 雙魚座", name: "月亮", en: "The Moon", icon: "🐺", uprightKw: "迷霧不安、潛意識投射、隱藏變數、敏感直覺", reversedKw: "迷霧散去、真相大白、克服恐懼、重獲清晰", uprightDesc: "月光下的道路充滿未知與幻影，目前的局勢仍有許多未明朗的變數。切勿被內心的恐懼或表面假象迷惑，靜待天明。", reversedDesc: "困擾許久的疑慮與不安正在消退，隱藏的真相逐漸水落石出，你將重新找回理智與安全感。", love: "容易產生誤會、猜忌或曖昧不明的試探，溝通務必坦白直率。", career: "資訊不透明或暗藏變數，簽約與重大投資建議延後至局勢明朗再進行。", timing: "尚處於黎明前的迷霧階段，不宜在資訊不足時做最終決斷。" },
+            { id: "M19", num: "XIX", rankValue: 19, arcana: "MAJOR", suitName: "大阿爾克那", elementKey: "FIRE", element: "火元素 · 太陽", name: "太陽", en: "The Sun", icon: "☀️", uprightKw: "光明成功、喜悅活力、清晰坦誠、全面豐收", reversedKw: "短暫陰霾、過度樂觀、期望落差、活力下降", uprightDesc: "塔羅中最具正面能量的牌卡之一！象徵陰霾盡散、陽光普照，你的努力將獲得公開肯定，帶來滿滿的喜悅、自信與成功。", reversedDesc: "整體方向依然光明，但可能因為過度樂觀忽略細節，或因疲勞導致熱情暫時降溫。稍作休整便能重現光芒。", love: "陽光般溫暖、坦誠且充滿歡笑的幸福關係，利於公開戀情或步入禮堂。", career: "專案大獲成功、升遷加薪或名聲遠播，盡情展現你的才華與熱情。", timing: "陽光明媚的收穫時刻，進展明快且充滿喜悅正能量。" },
+            { id: "M20", num: "XX", rankValue: 20, arcana: "MAJOR", suitName: "大阿爾克那", elementKey: "FIRE", element: "火元素 · 冥王星", name: "審判", en: "Judgement", icon: "📯", uprightKw: "靈魂覺醒、關鍵抉擇、重生召喚、因果總結", reversedKw: "自我批判、錯失良機、猶豫不決、沉溺過去", uprightDesc: "天使吹響號角，象徵一個重要人生階段的總結與全新使命的召喚。放下過去的悔恨，勇敢回應內心的呼喚將迎來徹底躍升。", reversedDesc: "因為過度在意他人眼光或害怕犯錯而遲疑不前，導致錯失眼前的重要轉機。原諒過去的自己才能邁向新生。", love: "關係迎來關鍵攤牌或舊情復燃的重新評估，做出無悔的決定。", career: "過去累積的口碑迎來重要機會、轉職召喚或人生志業的覺醒。", timing: "關鍵轉折與召喚已經響起，需要果斷回應、不可再拖延。" },
+            { id: "M21", num: "XXI", rankValue: 21, arcana: "MAJOR", suitName: "大阿爾克那", elementKey: "EARTH", element: "土元素 · 土星", name: "世界", en: "The World", icon: "🌍", uprightKw: "圓滿達成、整合成功、里程碑完成、全新境界", reversedKw: "差臨門一腳、尚未完結、缺乏整合、延遲收尾", uprightDesc: "大阿爾克那的最終章，代表一段漫長旅程的圓滿成功與自我整合！你已累積足夠智慧與成就，即將站上更寬廣的世界舞台。", reversedDesc: "距離目標只剩最後一步，卻可能因為鬆懈或細節未收尾而延遲圓滿。堅持完成最後一哩路即可迎來慶祝。", love: "修成正果、心靈與現實高度契合的圓滿伴侶關係。", career: "重大專案圓滿結案、海外拓展成功或達成職涯重要里程碑。", timing: "週期圓滿收官之際，豐碩成果即將正式落袋。" }
+        ];
+
+        // 56 張小阿爾克那生成器（權杖、聖杯、寶劍、錢幣，每組 14 張獨立牌義）
+        function buildMinorArcanaDeck() {
+            const suits = [
+                {
+                    key: "WANDS", suitName: "權杖牌組", elementKey: "FIRE", element: "火元素 · 行動與熱情", icon: "🪄",
+                    ranks: [
+                        { code: "01", label: "王牌", en: "Ace of Wands", val: 1, uKw: "熱情點燃、全新契機、創造靈感、果斷出發", rKw: "動力受阻、延遲啟動、三分鐘熱度、方向迷失", uDesc: "一隻手從雲中伸出緊握萌芽的權杖，象徵充滿生命力的新計畫、靈感或事業機會正強勢降臨。", rDesc: "內心雖有想法卻缺乏實際行動力，或外在環境導致計畫暫時延宕，需先點燃內在熱情。", love: "充滿火花與激情的新邂逅或關係升溫。", career: "新專案、創業靈感或開拓性任務的最佳起點。", timing: "能量剛被點燃，宜立刻把握靈感付諸行動。" },
+                        { code: "02", label: "二", en: "Two of Wands", val: 2, uKw: "遠見規劃、跨出舒適圈、掌握版圖、籌備佈局", rKw: "猶豫不決、害怕未知、規劃失準、畫地自限", uDesc: "手持地球儀俯瞰遠方，代表你已站穩第一階段基礎，正站在選擇維持現狀或勇敢跨向更廣闊世界的路口。", rDesc: "對未來充滿擔憂而遲遲不敢踏出舒適圈，或是計劃過於空泛缺乏落地步驟。", love: "共同規劃未來藍圖，或思考關係的下一步方向。", career: "適合制定中長期策略、海外合作評估或跨領域佈局。", timing: "正處於規劃與決策期，確定方向後便能迅速展開。" },
+                        { code: "03", label: "三", en: "Three of Wands", val: 3, uKw: "遠航拓展、初見成效、等待回報、視野開闊", rKw: "進度延誤、預期落差、合作受阻、目光短淺", uDesc: "船隻已揚帆出海，前期的努力與佈局正開始帶來擴張與正面回饋，未來前景充滿成長空間。", rDesc: "預期的回報或合作進度出現延遲，需重新檢視供應鏈、夥伴溝通或調整過高的期待。", love: "異地戀情或透過旅行、拓展生活圈迎來新發展。", career: "業務擴張、跨界合作順利推進，靜待成果陸續回港。", timing: "已進入穩步推進期，好消息正在路上。" },
+                        { code: "04", label: "四", en: "Four of Wands", val: 4, uKw: "歡慶豐收、穩固和諧、歸屬感、階段慶祝", rKw: "家庭紛擾、穩定動搖、暫時不安、儀式延後", uDesc: "花環高掛的慶典場面，象徵努力達成階段性里程碑，生活與人際充滿溫暖的歸屬感與支持。", rDesc: "表面和諧下可能隱藏溝通摩擦，或某個值得慶祝的計畫暫時被推遲，需耐心修補關係。", love: "感情穩定甜蜜，極利於同居、訂婚或見雙方親友。", career: "團隊合作融洽、專案順利驗收並獲得肯定。", timing: "階段性成果已穩固呈現，值得好好享受當下。" },
+                        { code: "05", label: "五", en: "Five of Wands", val: 5, uKw: "良性競爭、意見交鋒、活力碰撞、突破磨合", rKw: "無謂內耗、惡性衝突、逃避矛盾、混亂失序", uDesc: "五人揮舞權杖看似混亂，實則代表不同觀點的激烈碰撞與競爭，透過良性切磋能激發更強實力。", rDesc: "陷入無意義的爭吵、辦公室政治或內在自我拉扯，需及時止損並建立清晰規則。", love: "相處中難免出現小爭執或情敵競爭，坦誠溝通能化解誤會。", career: "面臨同業競爭或團隊意見分歧，展現實力與協調力即可脫穎而出。", timing: "短期內多有摩擦與考驗，理順溝通後局勢才會明朗。" },
+                        { code: "06", label: "六", en: "Six of Wands", val: 6, uKw: "凱旋勝利、公開讚譽、自信領袖、榮耀時刻", rKw: "驕傲自滿、期待落空、名不副實、信心受挫", uDesc: "頭戴桂冠騎馬凱旋，象徵你的努力終於獲得公開認可與勝利，在群體中展現耀眼的領導魅力。", rDesc: "可能因過度在意他人掌聲而迷失方向，或預期的功勞被他人搶走。保持謙遜與實力才是長久之道。", love: "感情進展順利並獲得周遭祝福，在關係中充滿自信。", career: "升遷、得獎、業績達標或公開發表大獲好評。", timing: "勝利與肯定就在眼前，是展現成果的榮耀時刻。" },
+                        { code: "07", label: "七", en: "Seven of Wands", val: 7, uKw: "堅守立場、以一敵眾、勇氣捍衛、優勢防禦", rKw: "疲於奔命、信心動搖、退讓妥協、防線潰散", uDesc: "站在高處迎戰來自下方的挑戰，雖然壓力不小，但你佔據有利地形，只要堅定立場就能守住成果。", rDesc: "同時應付太多質疑與挑戰讓你感到精疲力竭，不妨重新評估哪些戰場值得堅守、哪些應該放下。", love: "面對外界反對或現實考驗時，需要堅定捍衛彼此的感情。", career: "競爭者環伺或高層質疑，憑藉專業與底氣站穩腳跟。", timing: "處於關鍵攻防期，堅持到底便能穩住勝局。" },
+                        { code: "08", label: "八", en: "Eight of Wands", val: 8, uKw: "迅雷進展、消息傳遞、旅行移動、阻力盡消", rKw: "溝通延誤、計畫受阻、急躁出錯、行程取消", uDesc: "八根權杖齊飛向目標，代表原本停滯的局面突然加速推進，好消息、回覆或出差移動接踵而至。", rDesc: "訊息傳遞出現誤會、交通行程延誤或因為太過急躁而導致細節出錯，建議放慢步調確認訊息。", love: "感情迅速升溫、頻繁聯絡或展開一場說走就走的旅行。", career: "專案快速推進、收到錄取或合作確認通知。", timing: "發展速度極快，務必隨時做好準備接住變化。" },
+                        { code: "09", label: "九", en: "Nine of Wands", val: 9, uKw: "堅毅韌性、最後防線、謹慎防備、蓄勢待發", rKw: "精疲力竭、過度防禦、放棄邊緣、草木皆兵", uDesc: "經歷重重考驗後依然屹立不搖的戰士，雖然身心疲憊，但距離最終勝利只剩最後一道關卡。", rDesc: "長期的緊繃與防備心讓你幾乎耗盡能量，適度卸下盔甲尋求支援，比獨自硬撐更明智。", love: "過去情傷讓你對新關係保持戒心，慢慢建立安全感即可。", career: "專案進入最後衝刺與驗收防線，謹慎把關細節便能過關。", timing: "黎明前的最後考驗，再堅持一會兒就能迎來突破。" },
+                        { code: "10", label: "十", en: "Ten of Wands", val: 10, uKw: "重擔在肩、責任過載、咬牙堅持、接近終點", rKw: "卸下重擔、學會委派、崩潰邊緣、逃避責任", uDesc: "雙手抱滿十根沉重權杖前行，反映你把所有責任都攬在自己身上，雖然快要抵達終點卻已遮蔽視線。", rDesc: "是時候學習分工與拒絕不合理的要求了！放下不必要的包袱才能重新找回生活與工作的熱情。", love: "關係中承擔過多壓力與責任，需要與伴侶坦誠分擔。", career: "工作量爆表、身兼數職，務必做好優先順序管理與授權。", timing: "已接近任務終點，但需先減輕負擔才能順利抵達。" },
+                        { code: "11", label: "侍者", en: "Page of Wands", val: 11, uKw: "熱情探索、好消息傳來、好奇學習、創意火花", rKw: "三分鐘熱度、消息延遲、行事幼稚、缺乏耐心", uDesc: "充滿好奇心與冒險精神的信使，象徵新的學習機會、創意點子或令人振奮的好消息即將到來。", rDesc: "想法很多卻缺乏持續力，或收到令人失望的延遲通知。把熱情轉化為具體小步驟才能累積成果。", love: "純真直接的曖昧互動，充滿新鮮感與趣味。", career: "適合學習新技能、嘗試副業或接收新專案情報。", timing: "新契機剛剛萌芽，保持好奇心勇敢嘗試。" },
+                        { code: "12", label: "騎士", en: "Knight of Wands", val: 12, uKw: "熱血衝刺、果敢行動、魅力四射、說走就走", rKw: "魯莽衝動、半途而廢、脾氣暴躁、不負責任", uDesc: "策馬奔騰的火之騎士，象徵極高的行動力、熱情與執行魄力，鎖定目標便會毫不猶豫地全速前進。", rDesc: "行動缺乏深思熟慮，容易虎頭蛇尾或因一時衝動引發衝突。在衝刺前請先確認煞車與方向。", love: "熱烈奔放的追求攻勢，但逆位需觀察對方是否熱度來得快去得也快。", career: "適合業務開拓、危機救援或短期高強度衝刺任務。", timing: "行動力爆棚的時刻，進展極為迅速。" },
+                        { code: "13", label: "皇后", en: "Queen of Wands", val: 13, uKw: "自信耀眼、熱情獨立、社交魅力、溫暖領袖", rKw: "嫉妒心強、強勢控制、情緒化、自我懷疑", uDesc: "充滿陽光自信與感染力的女性原型，懂得在追求事業與照顧人際之間取得完美平衡，散發迷人魅力。", rDesc: "可能因為過度好勝或缺乏安全感而展現出控制欲與嫉妒心。重新找回內在的從容與自信。", love: "魅力四射、主動大方的戀愛能量，吸引欣賞你獨立特質的對象。", career: "在團隊與社交場合備受歡迎，適合領導、公關與品牌經營。", timing: "展現自信與主動魅力的絕佳時期。" },
+                        { code: "14", label: "國王", en: "King of Wands", val: 14, uKw: "遠見領袖、果斷魄力、創業精神、掌控全局", rKw: "專制獨斷、急躁易怒、過度野心、缺乏傾聽", uDesc: "成熟的火元素掌舵者，具備宏觀視野、果敢決斷力與鼓舞他人的領袖風範，能將願景化為龐大事業。", rDesc: "過於強勢或急於求成容易忽略團隊與伴侶的感受。練習多一份傾聽與包容，領導力將更臻完美。", love: "熱情、慷慨且具保護力的伴侶能量，但需避免大男人主義。", career: "極利於創業、高階管理、重大決策與帶領團隊開創新局。", timing: "掌控全局的成熟時機，果斷決策將帶來顯著成果。" }
+                    ]
+                },
+                {
+                    key: "CUPS", suitName: "聖杯牌組", elementKey: "WATER", element: "水元素 · 情感與直覺", icon: "🏆",
+                    ranks: [
+                        { code: "01", label: "王牌", en: "Ace of Cups", val: 1, uKw: "新戀情萌芽、情感豐沛、心靈喜悅、直覺開啟", rKw: "情感壓抑、愛意受阻、情緒空虛、單戀失落", uDesc: "滿溢甘泉的聖杯象徵愛、慈悲與全新情感連結的誕生，無論是愛情、友誼或藝術靈感都將帶來深層滋養。", rDesc: "內心緊閉或過去傷痛尚未癒合，導致難以接納新的愛意與善意。先學會溫柔地愛自己。", love: "極具代表性的新戀情或感情重燃愛火的幸福徵兆。", career: "工作充滿熱忱與人際和諧，適合創意、療癒與服務領域。", timing: "情感能量滿溢，美好的緣分與靈感正要展開。" },
+                        { code: "02", label: "二", en: "Two of Cups", val: 2, uKw: "心靈共鳴、平等互愛、夥伴結盟、真誠和解", rKw: "關係失衡、溝通誤解、情感疏離、合作破局", uDesc: "兩人舉杯互敬，象徵建立在尊重、理解與真誠之上的雙向情感連結或雙贏合作夥伴關係。", rDesc: "雙方在付出與期待上出現落差，或因缺乏坦誠溝通而產生隔閡。主動釋出善意能修復裂痕。", love: "彼此心意相通、平等互惠的理想伴侶互動。", career: "尋得志同道合的合作夥伴或順利達成雙贏協議。", timing: "關係進入和諧共鳴期，適合深入交流與確認關係。" },
+                        { code: "03", label: "三", en: "Three of Cups", val: 3, uKw: "歡聚慶祝、閨蜜友誼、團隊喜悅、社交豐盛", rKw: "社交過勞、八卦是非、第三者干擾、孤立感", uDesc: "三位好友舉杯歡慶，代表快樂的社交聚會、團隊合作成功以及來自親友社群的溫暖支持。", rDesc: "過度沉迷應酬或捲入朋友圈的是非八卦，在感情中則需留意是否有第三方因素干擾。", love: "透過朋友聚會認識新對象，或戀情獲得親友一致祝福。", career: "團隊氣氛融洽、專案慶功或透過人脈網絡獲得好機會。", timing: "充滿歡笑與社交活力的時期，宜多與人連結。" },
+                        { code: "04", label: "四", en: "Four of Cups", val: 4, uKw: "內省倦怠、無視良機、情感冷感、重新評估", rKw: "走出低潮、重拾熱情、把握新機、覺察醒悟", uDesc: "坐於樹下沉思卻忽略雲中遞來的第四只聖杯，提醒你別因為對現狀不滿或沉浸在過去情緒中而錯過眼前新機會。", rDesc: "你正在從長期的情緒低迷與倦怠中甦醒，開始願意抬起頭重新擁抱生活與新的人際機會。", love: "對現有關係感到平淡乏味，或對追求者提不起勁，需釐清內心真正渴望。", career: "工作陷入倦怠期，別忽略身邊其實已出現的新轉機。", timing: "需要靜心沉澱並打開視野，別讓消極心態掩蓋機會。" },
+                        { code: "05", label: "五", en: "Five of Cups", val: 5, uKw: "失落哀傷、聚焦失去、遺憾悔恨、療癒課題", rKw: "釋懷過去、重拾希望、轉身看見、走出陰霾", uDesc: "望著倒下的三只聖杯暗自神傷，卻忘了身後仍有兩只完好的聖杯。允許自己悲傷，但別忘了你依然擁有希望。", rDesc: "你已經準備好轉過身來面對依然美好的事物，過去的遺憾與失落正逐漸轉化為成長的養分。", love: "經歷爭執或分手後的失落期；逆位則象徵釋懷並準備迎接新生。", career: "對某個失利的專案感到惋惜，但現有資源仍足以東山再起。", timing: "處於情緒修復過渡期，轉念之間就能看見新的出路。" },
+                        { code: "06", label: "六", en: "Six of Cups", val: 6, uKw: "純真回憶、舊人重逢、溫暖照顧、初心美好", rKw: "沉溺過去、不願長大、舊情困擾、現實脫節", uDesc: "充滿童真與懷舊氣息的畫面，象徵溫暖的回憶、老朋友或舊情人的消息，以及單純不求回報的善意。", rDesc: "過度美化過去導致無法專注於當下的現實生活，或過去的情感模式再次阻礙你的成長。", love: "舊愛重逢、青梅竹馬緣分，或在關係中感受到如家人般的純粹呵護。", career: "過去累積的人脈或老客戶帶來新合作，回歸初心能找到靈感。", timing: "與過去經驗或舊人產生連結的時期，溫暖而療癒。" },
+                        { code: "07", label: "七", en: "Seven of Cups", val: 7, uKw: "幻想憧憬、選擇繁多、迷惘誘惑、白日夢境", rKw: "看清現實、聚焦目標、破除幻象、做出取捨", uDesc: "雲霧中浮現七只裝滿奇珍異寶與幻影的聖杯，代表眼前充滿誘人的選項與想像，但必須分辨哪些是真實可行的。", rDesc: "迷霧散去，你終於看清哪些只是不切實際的幻想，並開始腳踏實地專注於真正有價值的選擇。", love: "桃花選擇多或對伴侶抱持過多浪漫幻想，需回歸真實相處。", career: "點子很多卻容易分散精力，務必透過務實評估篩選出核心目標。", timing: "選擇繁雜的迷惘期，切忌在幻想中做決定，需先落地檢驗。" },
+                        { code: "08", label: "八", en: "Eight of Cups", val: 8, uKw: "毅然轉身、追尋更高意義、告別不滿、靈性探索", rKw: "猶豫不決、害怕離開、得過且過、重返舊地", uDesc: "在月光下轉身離開看似完好卻已無法滿足靈魂的八只聖杯，代表你有勇氣告別舒適圈，去追尋更深層的人生意義。", rDesc: "明知現狀已無法帶來快樂卻因害怕未知而遲遲不敢離開，內心在留戀與渴望突破之間反覆拉扯。", love: "勇敢離開食之無味的關係，或與伴侶共同尋求心靈層面的昇華。", career: "決定離開穩定卻缺乏成長空間的職位，追尋真正熱愛的志業。", timing: "轉折與告別的時刻，勇敢邁步才能遇見真正的靈魂歸屬。" },
+                        { code: "09", label: "九", en: "Nine of Wands -> Nine of Cups", val: 9, uKw: "願望成真、心滿意足、享受成果、自信愉悅", rKw: "貪得無厭、表面風光、過度放縱、內心空虛", uDesc: "著名的「許願牌」！雙手抱胸微笑端坐於九只聖杯前，象徵內心渴望的事情即將圓滿實現，帶來高度的滿足與幸福感。", rDesc: "外在物質或條件看似豐足，內心卻仍感到一絲空虛，提醒你追求外在享受的同時別忽略了精神滿足。", love: "單身者遇見理想對象，有伴侶者享受甜蜜且令人羨慕的幸福時光。", career: "心想事成、達成個人目標並獲得豐厚回饋。", timing: "幸運與滿足感極高的時期，美好願望正逐步兌現。" },
+                        { code: "10", label: "十", en: "Ten of Cups", val: 10, uKw: "幸福圓滿、家庭和樂、情感歸宿、長久祝福", rKw: "家庭失和、價值觀衝突、表面幸福、期望落差", uDesc: "彩虹下的幸福家庭景象，代表情感與人際關係的最高圓滿境界，充滿深厚的愛、和諧與長久的安全感。", rDesc: "理想中的幸福畫面與現實生活出現落差，可能面臨家人意見不合或溝通斷層，需要用心經營日常細節。", love: "修成正果、步入婚姻或建立幸福美滿的共同生活。", career: "團隊如家人般凝聚，工作與生活達到理想的和諧平衡。", timing: "情感與人際迎來長久穩定的圓滿果實。" },
+                        { code: "11", label: "侍者", en: "Page of Cups", val: 11, uKw: "浪漫訊息、直覺靈感、溫柔敏感、藝術創意", rKw: "多愁善感、逃避現實、不切實際、情緒脆弱", uDesc: "聖杯中躍出一條小魚，象徵令人驚喜的情感告白、道歉和解訊息，或是充滿詩意與靈感的創作火花。", rDesc: "容易因為一點小事而玻璃心或陷入情緒化幻想，提醒你保持理性界線，別被敏感情緒淹沒。", love: "收到曖昧對象的甜美訊息、真誠告白或溫柔示好。", career: "適合藝術設計、文案創作或仰賴直覺與同理心的專案。", timing: "溫柔且充滿驚喜的小確幸與好消息即將傳來。" },
+                        { code: "12", label: "騎士", en: "Knight of Cups", val: 12, uKw: "浪漫追求、溫柔體貼、藝術氣質、感性邀約", rKw: "不切實際、曖昧高手、情緒波動、逃避承諾", uDesc: "優雅前行的水之騎士，帶著真摯的情感、浪漫邀約與理想主義而來，善於傾聽並營造唯美氛圍。", rDesc: "言辭動聽卻缺乏實際行動力，或容易陷入多情曖昧與情緒起伏。在感情中需觀察對方的長期責任感。", love: "充滿浪漫儀式感的追求與告白，宛如偶像劇般的溫柔攻勢。", career: "適合創意提案、美學設計、公關協調與人際談判。", timing: "情感交流溫暖順暢，適合表達心意與遞出橄欖枝。" },
+                        { code: "13", label: "皇后", en: "Queen of Cups", val: 13, uKw: "溫柔共情、深邃直覺、慈悲療癒、情感成熟", rKw: "情緒氾濫、過度依賴、缺乏界線、委屈自己", uDesc: "極具同理心與直覺智慧的水元素皇后，能敏銳察覺他人情緒並給予無條件的溫暖支持，是天生的心靈療癒者。", rDesc: "過度吸收周遭人的負面情緒導致自己身心俱疲，務必建立健康的情感界線，先照顧好自己的內心。", love: "深情體貼、心靈高度契合的伴侶關係，充滿包容與安全感。", career: "在心理諮詢、教育、藝術創作與客戶關係維護上展現卓越天賦。", timing: "信任你的直覺與同理心，溫柔的力量將化解一切阻力。" },
+                        { code: "14", label: "國王", en: "King of Cups", val: 14, uKw: "情緒穩定、寬厚智慧、外交手腕、剛柔並濟", rKw: "情緒操縱、冷漠壓抑、逃避問題、內心波濤", uDesc: "端坐於波濤海面上的寶座卻神情自若，象徵高度的情緒成熟度與包容力，能在混亂中保持冷靜並給予智慧指引。", rDesc: "表面看似冷靜實則內心壓抑了大量情緒，或可能出現情緒勒索與逃避溝通的傾向。", love: "成熟穩重、懂得包容與傾聽的伴侶，給予關係極大的安定感。", career: "在危機處理、高層談判與團隊穩定軍心上發揮定海神針的作用。", timing: "以冷靜包容的態度掌舵，無論外界如何波動都能穩健前行。" }
+                    ]
+                },
+                {
+                    key: "SWORDS", suitName: "寶劍牌組", elementKey: "AIR", element: "風元素 · 思維與決斷", icon: "⚔️",
+                    ranks: [
+                        { code: "01", label: "王牌", en: "Ace of Swords", val: 1, uKw: "理智突破、真相大白、果斷決策、清晰洞見", rKw: "思緒混亂、言語傷人、判斷失準、溝通受阻", uDesc: "利劍刺破雲層並戴上皇冠，象徵思維上的重大突破與真相揭曉！此刻你擁有無比清晰的邏輯去斬斷迷惘。", rDesc: "資訊混雜導致判斷失誤，或因言辭過於鋒利而傷及無辜。暫緩重大決定，先釐清事實全貌。", love: "坦誠說出內心真實想法，釐清關係中的模糊地帶。", career: "絕佳的策略規劃、解決複雜難題與提出創新見解的時刻。", timing: "靈光乍現、看清真相的瞬間，果斷出擊便能破局。" },
+                        { code: "02", label: "二", en: "Two of Swords", val: 2, uKw: "僵局對峙、逃避抉擇、理性平衡、蒙眼防衛", rKw: "打破僵局、資訊揭露、情緒決堤、被迫選擇", uDesc: "蒙眼雙手持劍交叉於胸前，顯示你正處於兩難抉擇中，為了維持表面和平而選擇暫時閉上眼睛逃避決定。", rDesc: "蒙住雙眼的布條已被卸下，隱藏的資訊浮出水面，雖然不再逃避但仍需冷靜面對選擇後的責任。", love: "雙方陷入冷戰或誰也不願先低頭的僵局，卸下心防才能溝通。", career: "面臨兩個條件相當的選項或合作僵局，需收集更多客觀數據再決定。", timing: "暫時處於按兵不動的膠著期，無法永遠逃避終須表態。" },
+                        { code: "03", label: "三", en: "Three of Swords", val: 3, uKw: "心碎刺痛、失望真相、悲傷釋放、理智看清", rKw: "傷痛癒合、走出陰霾、原諒釋懷、悲傷減輕", uDesc: "三把利劍刺穿紅心，代表一段令人心痛的真相、誤解或失望。雖然過程痛苦，卻也讓你徹底看清現實不再受騙。", rDesc: "最痛的時刻已經過去，你正逐步清理內心的傷口與負面情緒，重新找回平靜與自我價值。", love: "經歷爭吵、誤解或感情失望；逆位代表傷口正在慢慢結痂癒合。", career: "計畫受挫或合作出現令人失望的變數，理性複盤後重新出發。", timing: "短期內需面對陣痛與真相，痛定思痛後將迎來清醒。" },
+                        { code: "04", label: "四", en: "Four of Swords", val: 4, uKw: "靜養休息、暫停休戰、冥想充電、退居幕後", rKw: "結束休養、重返戰場、焦慮過勞、強迫休息", uDesc: "騎士平躺於聖堂中休息，提醒你經歷一連串高壓思慮與挑戰後，現在最需要的是徹底放空、睡眠與身心修復。", rDesc: "休養期即將結束，準備好重新投入行動；若是長期過勞者，則警告若不主動休息身體將發出抗議。", love: "關係需要各自冷靜沉澱的空間，暫停爭執有助於恢復理智。", career: "適合請假休養、進行專案複盤或退居幕後整理思緒。", timing: "明確的暫停與充電期，養精蓄銳後再出發效果加倍。" },
+                        { code: "05", label: "五", en: "Five of Swords", val: 5, uKw: "贏了面子輸了裡子、激烈衝突、自私算計、空虛勝利", rKw: "停止爭鬥、和解止損、看淡輸贏、走出惡鬥", uDesc: "雖然手中握有三把劍看似獲勝，但背景卻是離去的背影。提醒你即使在爭論中佔了上風，也可能破壞了珍貴的關係。", rDesc: "意識到繼續爭執只會兩敗俱傷，決定放下執著與好勝心，尋求務實的止損與和解。", love: "言語爭鋒相對傷透彼此感情，退一步海闊天空。", career: "職場權力鬥爭或惡性競爭，明哲保身遠離無謂是非為上策。", timing: "衝突升溫期，避免硬碰硬以免造成難以挽回的裂痕。" },
+                        { code: "06", label: "六", en: "Six of Swords", val: 6, uKw: "渡過風浪、療癒過渡、離開是非、平靜前行", rKw: "困於原地、行李沉重、抗拒離開、風浪再起", uDesc: "小船載著旅人從波濤洶湧的水域駛向平靜彼岸，象徵你正逐步走出低潮與混亂，雖然帶著一絲惆悵但方向絕對正確。", rDesc: "心理上仍放不下過去的包袱與執念，導致遲遲無法順利渡過眼前的過渡期。放下重擔船才能前行。", love: "共同走過感情風波進入平穩期，或是平靜地告別一段不適合的關係。", career: "轉調新部門、換環境或專案脫離危機進入穩定執行階段。", timing: "漸進式的療癒與過渡期，情況正在一天天好轉。" },
+                        { code: "07", label: "七", en: "Seven of Swords", val: 7, uKw: "智取策略、單獨行動、隱藏意圖、靈活應變", rKw: "真相敗露、良心不安、重新坦誠、策略失靈", uDesc: "躡手躡腳抱走五把劍的身影，提醒你面對複雜局勢需運用智慧與策略靈活應變，同時也要提防身邊是否有人隱瞞真相。", rDesc: "過去隱瞞的事情或取巧的做法即將曝光，與其繼續遮掩不如坦誠面對並修正路線。", love: "關係中可能存在未說出口的秘密或試探，保持警覺並追求坦誠。", career: "適合低調進行策略佈局，但務必留意合約與資訊安全以防小人。", timing: "局勢暗藏玄機，宜多觀察細節、智取而非蠻幹。" },
+                        { code: "08", label: "八", en: "Eight of Swords", val: 8, uKw: "自我設限、畫地自牢、思維受困、無力感", rKw: "掙脫束縛、看清出路、重獲自由、突破心魔", uDesc: "被蒙眼並圍繞八把劍的女子，其實雙腳並未被綁住。眼前的困境大多源於內心的恐懼與自我設限，只要勇敢跨出一步就能解脫。", rDesc: "你終於看清困住自己的只是恐懼與舊思維，正準備摘下眼罩、勇敢打破僵局並拿回人生主導權。", love: "因為害怕受傷或過度在意他人眼光而不敢表達真實情感。", career: "覺得在職位上動彈不得，其實只要主動尋求外部資源就有新出路。", timing: "只要打破內在思維框架，轉機立刻就會出現。" },
+                        { code: "09", label: "九", en: "Nine of Swords", val: 9, uKw: "深夜焦慮、過度擔憂、失眠壓力、心理恐懼", rKw: "釋放焦慮、最壞已過、尋求協助、重見曙光", uDesc: "深夜驚醒抱頭掩面的畫面，反映你的大腦正陷入無止盡的災難化想像與自我責備。其實現實情況遠沒有你想的那麼糟。", rDesc: "長期的心理壓力與焦慮開始緩解，你學會把擔憂說出口並尋求支持，內心逐漸恢復平靜。", love: "因為過度胡思亂想而產生安全感危機，直接溝通比自己猜測更好。", career: "工作壓力導致精神緊繃，務必調整作息並將大任務拆解為小步驟。", timing: "屬於心理層面的高壓期，天亮之後一切都會比想像中順利。" },
+                        { code: "10", label: "十", en: "Ten of Swords", val: 10, uKw: "徹底落幕、觸底反彈、痛苦終結、黎明將至", rKw: "痛苦延長、抗拒結束、緩慢復原、死灰復燃", uDesc: "十把劍落下但遠方地平線已泛起金黃曙光，象徵最壞的局面已經完全結束，從這一刻起局勢只會往上走，迎來徹底重生。", rDesc: "雖然最艱難的打擊已過，但內心仍需要時間慢慢消化創傷與重建信任，切忌急躁。", love: "某段消耗的關係或錯誤期待徹底畫下句點，迎接全新開始。", career: "舊專案或困境徹底終結，放下包袱準備迎接全新賽道。", timing: "觸底反彈的關鍵轉折點，黑夜已盡、黎明即將到來。" },
+                        { code: "11", label: "侍者", en: "Page of Swords", val: 11, uKw: "敏銳觀察、求知好奇、直言不諱、資訊蒐集", rKw: "流言蜚語、說話刻薄、草率行動、資訊過載", uDesc: "高舉寶劍警覺四望的少年，象徵敏銳的洞察力、旺盛的求知欲以及快速蒐集分析情報的能力。", rDesc: "容易因為說話太直率得罪人，或被未經證實的八卦消息干擾判斷。三思而後言是當務之急。", love: "彼此處於互相觀察與試探的階段，溝通直接但略顯理性。", career: "適合市場調查、數據分析、學習新知與撰寫企劃。", timing: "保持警覺與好奇心，關鍵資訊很快就會傳到你耳邊。" },
+                        { code: "12", label: "騎士", en: "Knight of Swords", val: 12, uKw: "雷厲風行、直擊核心、邏輯鋒利、果敢衝鋒", rKw: "魯莽冒進、言辭尖銳、缺乏同理、方向偏離", uDesc: "迎風疾馳的風之騎士，代表極快的思維反應與毫不拖泥帶水的執行力，能迅速切中問題核心並解決難題。", rDesc: "行動與說話速度太快而忽略了周遭人的感受與潛在風險，容易引發正面衝突。", love: "進展迅速但可能缺乏浪漫溫柔，溝通時注意語氣別太強硬。", career: "極利於辯論、危機處理、高效率執行與突破技術瓶頸。", timing: "節奏極快、直來直往的推進期，把握效率但需兼顧細節。" },
+                        { code: "13", label: "皇后", en: "Queen of Swords", val: 13, uKw: "獨立清醒、客觀理智、洞察本質、界線分明", rKw: "冷酷刻薄、過度挑剔、孤僻防衛、情感封閉", uDesc: "經歷人生歷練後淬鍊出的智慧女性原型，能一眼看穿表面偽裝，以清晰邏輯與真誠直率的態度處理事務。", rDesc: "過度依賴理智防衛導致顯得冷漠嚴苛，試著在堅持原則的同時保留一份溫暖與同理心。", love: "重視心智交流與獨立空間的關係，不喜歡虛偽與拖泥帶水。", career: "適合專業顧問、法務、管理決策與需要高度客觀判斷的職務。", timing: "保持清醒理智與清晰界線，你將做出最正確的判斷。" },
+                        { code: "14", label: "國王", en: "King of Swords", val: 14, uKw: "權威邏輯、公正決策、戰略思維、專業掌控", rKw: "專斷冷酷、濫用智謀、固執己見、缺乏溫度", uDesc: "端坐王座的風元素統治者，具備卓越的分析能力、公正無私的判斷力與高瞻遠矚的戰略思維。", rDesc: "過於強調理智與規則而忽略了人情溫度，甚至可能出現強詞奪理的傾向。兼顧情理才能服眾。", love: "理性務實、重視承諾與溝通品質的成熟伴侶能量。", career: "在策略規劃、高階決策、法律財務與專業權威領域表現傑出。", timing: "以理性分析與宏觀策略主導全局，切忌情緒化用事。" }
+                    ]
+                },
+                {
+                    key: "PENTACLES", suitName: "錢幣牌組", elementKey: "EARTH", element: "土元素 · 財富與務實", icon: "🪙",
+                    ranks: [
+                        { code: "01", label: "王牌", en: "Ace of Pentacles", val: 1, uKw: "財富契機、務實起點、資源落地、豐盛種子", rKw: "錯失良機、財務規劃不周、延遲獲利、過度貪婪", uDesc: "雲端伸出的手捧著閃耀金幣，象徵一個極具現實價值的新工作、投資機會或穩定物質基礎正來到你面前。", rDesc: "眼前的財務或工作機會可能因為準備不足或過度猶豫而流失，需重新檢視預算與執行細節。", love: "朝向穩定務實、具備長遠物質安全感的新關係邁進。", career: "加薪、新工作邀約、創業資金到位或高回報專案啟動。", timing: "具體的物質與事業契機已經出現，務必腳踏實地把握。" },
+                        { code: "02", label: "二", en: "Two of Pentacles", val: 2, uKw: "靈活平衡、多工協調、資金流動、從容應對", rKw: "失衡手忙腳亂、財務吃緊、精力分散、難以兼顧", uDesc: "在海浪背景前靈活拋接兩枚金幣，代表你正同時兼顧多項任務或收支平衡，只要保持彈性節奏就能遊刃有餘。", rDesc: "同時處理太多事情導致重心不穩，或財務收支出現警訊。是時候精簡任務並建立明確優先順序。", love: "在工作忙碌與陪伴伴侶之間學習取得靈活平衡。", career: "適合身兼多職、專案資源調度與靈活應對市場變化。", timing: "處於動態調整期，保持彈性就能平穩度過。" },
+                        { code: "03", label: "三", en: "Three of Pentacles", val: 3, uKw: "團隊協作、專業精湛、建築藍圖、品質認可", rKw: "溝通不良、團隊不合、品質打折、缺乏規劃", uDesc: "工匠與建築師在教堂中共同討論藍圖，象徵透過跨領域專業分工與團隊合作，將能打造出令人驕傲的穩固成果。", rDesc: "團隊成員各行其是或缺乏統一標準，導致進度受阻。重新對齊目標與分工細節是成功關鍵。", love: "共同為未來生活目標努力，彼此像最佳戰友般互相支持。", career: "團隊專案大放異彩、專業技能獲得客戶與主管高度肯定。", timing: "穩健打地基與團隊協作的時期，一步一腳印累積實力。" },
+                        { code: "04", label: "四", en: "Four of Pentacles", val: 4, uKw: "穩固守成、財務安全、謹慎保守、掌控資源", rKw: "過度吝嗇、執著佔有、害怕失去、錯失投資", uDesc: "緊緊抱住四枚金幣的守財者，代表你目前重視財務安全與風險控管，透過節流與穩健累積建立起堅實防護網。", rDesc: "因為過度害怕失去而變得緊繃固執，無論是金錢或情感都抓得太緊，反而阻礙了新的豐盛能量流入。", love: "在關係中展現強烈的佔有欲或防備心，適度放鬆才能讓愛流動。", career: "適合保守理財、守住現有市場份額與控制營運成本。", timing: "宜守不宜攻的穩健期，先鞏固現有成果再談擴張。" },
+                        { code: "05", label: "五", en: "Five of Pentacles", val: 5, uKw: "物質考驗、孤立無援、忽略支援、短期拮据", rKw: "走出困境、獲得援助、財務好轉、重拾信心", uDesc: "風雪中走過彩繪玻璃窗前的旅人，象徵眼前的財務壓力或孤獨感，但其實溫暖的庇護與援助就在身旁，只是你未曾抬頭求助。", rDesc: "最艱難的物質或信心低谷正在過去，你開始找到解決方案並獲得貴人與資源的支持。", love: "患難見真情的考驗期，彼此扶持共度難關將讓感情更堅固。", career: "面臨預算緊縮或業績壓力，主動尋求團隊與外部資源協助即可破局。", timing: "短期內需咬牙度過寒冬，轉機與支援其實就在不遠處。" },
+                        { code: "06", label: "六", en: "Six of Pentacles", val: 6, uKw: "慷慨施予、資源平衡、貴人相助、互惠共享", rKw: "施受不均、附帶條件、財務債務、過度依賴", uDesc: "手持天秤公平分配金幣的善心人，象徵資源與善意的良性循環，你將獲得貴人實質幫助，或有能力去提攜他人。", rDesc: "關係或合作中的資源分配出現失衡，需留意表面慷慨背後是否隱藏控制條件，避免過度依賴他人。", love: "彼此懂得互相照顧與付出的和諧關係；逆位需檢視是否單方面討好。", career: "獲得資金投資、加薪補助或優秀導師的實質提攜。", timing: "資源流通與貴人運旺盛的時期，善意付出必有回響。" },
+                        { code: "07", label: "七", en: "Seven of Pentacles", val: 7, uKw: "耐心等待、階段盤點、長期耕耘、評估回報", rKw: "急功近利、投資失利、努力白費、缺乏耐心", uDesc: "農夫拄著鋤頭凝視結實纍纍的灌木，代表前期的辛勤耕耘已初具雛形，現在需要耐心等待果實完全成熟，同時檢視投入產出比。", rDesc: "因為急於看到短期回報而感到焦慮，或發現某項長期投入的方向需要及時調整策略。", love: "感情進入穩定經營與思考未來長遠發展的評估階段。", career: "適合進行季度複盤、調整長期投資組合與耐心等待專案發酵。", timing: "屬於播種後的成長等待期，急躁無益，靜待時間醞釀。" },
+                        { code: "08", label: "八", en: "Eight of Pentacles", val: 8, uKw: "匠人精神、專注精進、勤奮耕耘、技藝純熟", rKw: "敷衍了事、工作狂熱、缺乏熱情、重複枯燥", uDesc: "專心致志雕刻每一枚金幣的工匠，象徵透過高度專注、不斷打磨專業技能與腳踏實地的努力，你正逐步邁向大師境界。", rDesc: "可能因為重複性工作感到枯燥乏味而出現疏漏，或是過度沉迷工作忽略了生活平衡。找回精益求精的初心。", love: "願意花時間與耐心經營相處細節，讓感情在日常中穩步升溫。", career: "極利於進修專業證照、深耕技術實力與靠真本事贏得口碑。", timing: "一分耕耘一分收穫的累積期，專注把眼前每件事做到極致。" },
+                        { code: "09", label: "九", en: "Nine of Pentacles", val: 9, uKw: "獨立豐盛、優雅享受、自給自足、成就果實", rKw: "過度依賴、財務虛榮、孤獨感、工作與生活失衡", uDesc: "漫步於豐饒葡萄園中的優雅貴婦，象徵憑藉自身努力贏得的財務獨立、自信與高品質生活，懂得好好犒賞自己。", rDesc: "外在看似風光卻可能隱藏財務壓力或內心孤單，提醒你建立真正的內在安全感而非僅靠物質堆砌。", love: "享受高品質單身生活，或是在伴侶關係中依然保有高度獨立與自我價值。", career: "個人專業品牌成熟、業績豐收並享有高度自主權與成就感。", timing: "辛苦耕耘後的豐收享受期，自信地接納屬於你的榮耀。" },
+                        { code: "10", label: "十", en: "Ten of Pentacles", val: 10, uKw: "財富傳承、家族繁榮、長久穩固、圓滿基業", rKw: "家族財務紛爭、根基動搖、短期損失、傳統束縛", uDesc: "祖孫三代齊聚於繁華莊園，象徵物質與精神層面的長久穩固、家族祝福以及能夠世代傳承的豐碩基業。", rDesc: "需留意家族長輩意見衝突、遺產或合夥財務分配問題，穩固根基比追求短期暴利更重要。", love: "獲得雙方家庭認可、邁向婚姻與建立長久安穩家庭的極佳徵兆。", career: "企業穩健永續發展、長期投資獲得豐厚回報或建立穩固事業版圖。", timing: "長遠且極為穩固的圓滿收穫，為未來奠定堅實基礎。" },
+                        { code: "11", label: "侍者", en: "Page of Pentacles", val: 11, uKw: "務實學習、新工作消息、腳踏實地、專注目標", rKw: "缺乏規劃、怠惰拖延、目光短淺、錯失機會", uDesc: "雙手捧著金幣仔細端詳的少年，象徵對新知識、新工作機會或理財規劃抱持務實且專注的學習態度。", rDesc: "想法停留在空想階段卻缺乏實際執行力，或因粗心大意錯過務實的好機會。制定清晰計畫並立即落實。", love: "真誠踏實、願意從零開始慢慢培養感情的穩重能量。", career: "適合學習新技能、啟動新專案、考證照或收到面試錄取好消息。", timing: "務實新起點已經出現，按部就班學習與執行便能開花結果。" },
+                        { code: "12", label: "騎士", en: "Knight of Pentacles", val: 12, uKw: "穩健可靠、按部就班、堅持到底、責任感強", rKw: "固執不知變通、進度緩慢、過度保守、工作倦怠", uDesc: "穩坐黑馬之上審視田野的土之騎士，雖然速度不是最快，卻擁有無人能及的耐心、責任感與執行貫徹力。", rDesc: "過於墨守成規導致錯失創新良機，或因為進度太慢讓人感到乏味。在穩健的基礎上適度加入靈活創意。", love: "慢熱但極度專一可靠的伴侶，用實際行動代替甜言蜜語。", career: "適合長期專案執行、財務審計、工程研發與需要高度耐心的任務。", timing: "步調穩健但略顯緩慢，只要堅持到底必定能圓滿達標。" },
+                        { code: "13", label: "皇后", en: "Queen of Pentacles", val: 13, uKw: "務實溫暖、理財有道、慷慨照顧、生活美學", rKw: "過度操勞、忽略自我、物質焦慮、佔有欲強", uDesc: "懷抱金幣坐於繁花盛開王座上的皇后，兼具務實的理財頭腦與溫暖包容的照顧能力，能把生活與事業打理得井井有條。", rDesc: "把所有精力都花在照顧他人與處理瑣事上，導致自己身心疲憊。記得為自己保留享受生活的時間。", love: "充滿生活質感、溫暖體貼且重視現實安穩的伴侶互動。", career: "在財務管理、營運規劃、品牌經營與團隊照顧上表現出色。", timing: "務實且充滿滋養力的時期，穩健經營將帶來豐厚回報。" },
+                        { code: "14", label: "國王", en: "King of Pentacles", val: 14, uKw: "商業成功、穩重可靠、財富掌控、務實領袖", rKw: "貪婪固執、過度物質化、頑固守舊、風險控管失靈", uDesc: "坐擁葡萄藤與金牛王座的土元素掌舵者，象徵卓越的商業頭腦、穩如泰山的實力與高度的財務成就。", rDesc: "可能因為過度追求物質利益而忽略情感與道德平衡，或是過於頑固不願接受新趨勢。", love: "提供強大物質安全感與穩定承諾的成熟伴侶能量。", career: "企業經營、投資理財、高階管理與大型專案統籌的巔峰狀態。", timing: "實力與資源俱足的收穫期，穩健掌舵將創造長久繁榮。" }
+                    ]
+                }
+            ];
+
+            const minorCards = [];
+            for (const suit of suits) {
+                for (const r of suit.ranks) {
+                    minorCards.push({
+                        id: `${suit.key}_${r.code}`,
+                        num: r.code === "01" ? "ACE" : r.label,
+                        rankValue: r.val,
+                        arcana: "MINOR",
+                        suitKey: suit.key,
+                        suitName: suit.suitName,
+                        elementKey: suit.elementKey,
+                        element: suit.element,
+                        name: `${suit.suitName.replace("牌組", "")}${r.label}`,
+                        en: r.en,
+                        icon: suit.icon,
+                        uprightKw: r.uKw,
+                        reversedKw: r.rKw,
+                        uprightDesc: r.uDesc,
+                        reversedDesc: r.rDesc,
+                        love: r.love,
+                        career: r.career,
+                        timing: r.timing
+                    });
+                }
+            }
+            return minorCards;
+        }
+
+        const MINOR_ARCANA_DATA = buildMinorArcanaDeck();
+        const FULL_78_TAROT_DECK = [...MAJOR_ARCANA_DATA, ...MINOR_ARCANA_DATA];
+
+        /**
+         * ============================================================================
+         * 3. 牌組範圍模式與四大經典牌陣定義
+         * ============================================================================
+         */
+        const DECK_MODES = [
+            {
+                id: "FULL_78",
+                name: "完整 78 張全牌組",
+                badge: "78張全牌組",
+                desc: "22 張大阿爾克那 + 56 張小阿爾克那，兼顧靈魂宏觀課題與日常細節事件。",
+                getDeck: () => FULL_78_TAROT_DECK
+            },
+            {
+                id: "MAJOR_22",
+                name: "僅 22 張大阿爾克那",
+                badge: "22張大秘儀",
+                desc: "聚焦人生重大轉折、靈魂原型與核心命運方向，適合重大決策與年度運勢。",
+                getDeck: () => MAJOR_ARCANA_DATA
+            },
+            {
+                id: "MINOR_56",
+                name: "僅 56 張小阿爾克那",
+                badge: "56張小秘儀",
+                desc: "聚焦近期具體事件、行動推進、情緒互動與現實財務細節。",
+                getDeck: () => MINOR_ARCANA_DATA
+            }
+        ];
+
+        const CLASSIC_SPREADS = [
+            {
+                id: "single",
+                name: "單張直覺指引牌陣",
+                icon: "✨",
+                count: 1,
+                subtitle: "快速聚焦核心答案與當下能量",
+                desc: "適合每日運勢、單一明確疑問，或需要宇宙給予一句直指核心的行動提醒。",
+                positions: [
+                    { title: "核心指引與當下答案", hint: "宇宙針對此問題給出的最直接能量回應" }
+                ]
+            },
+            {
+                id: "timeflow",
+                name: "時間之流三張牌陣",
+                icon: "⏳",
+                count: 3,
+                subtitle: "過去成因 ➔ 現在樞紐 ➔ 未來趨勢",
+                desc: "最經典的動態因果牌陣，完整呈現事件的來龍去脈與未來三個月的發展軌跡。",
+                positions: [
+                    { title: "過去成因", hint: "影響現況的背景根源與前期累積" },
+                    { title: "現在樞紐", hint: "當下正在發生的核心狀態與關鍵變數" },
+                    { title: "未來趨勢", hint: "順應目前能量推進後的預期發展結果" }
+                ]
+            },
+            {
+                id: "relationship",
+                name: "關係互動四張牌陣",
+                icon: "💞",
+                count: 4,
+                subtitle: "雙方真實心態與情感互動走向",
+                desc: "深度剖析愛情、曖昧、友情或職場合作關係中，雙方的內在狀態與關係最終走向。",
+                positions: [
+                    { title: "你的真實狀態", hint: "你在這段關係中的內在需求與態度" },
+                    { title: "對方的真實狀態", hint: "對方內心對這段關係的想法與能量" },
+                    { title: "彼此互動現況", hint: "兩人之間正在流動的相處模式與阻力" },
+                    { title: "關係未來發展", hint: "這段連結接下來的演變方向與建議" }
+                ]
+            },
+            {
+                id: "twochoice",
+                name: "二選一決策五張牌陣",
+                icon: "⚖️",
+                count: 5,
+                subtitle: "方案 A vs 方案 B 平行推演對比",
+                desc: "面對轉職、感情或投資兩難時，平行比較兩條道路的執行過程與最終結果。",
+                positions: [
+                    { title: "當下決策核心", hint: "你目前所處的立足點與內在真實考量" },
+                    { title: "選擇 A 的發展過程", hint: "若選擇方案 A，執行期間會遇到的狀況" },
+                    { title: "選擇 A 的最終結果", hint: "方案 A 帶來的長期結果與收穫" },
+                    { title: "選擇 B 的發展過程", hint: "若選擇方案 B，執行期間會遇到的狀況" },
+                    { title: "選擇 B 的最終結果", hint: "方案 B 帶來的長期結果與收穫" }
+                ]
+            }
+        ];
+
+        /**
+         * ============================================================================
+         * 4. 應用程式全域狀態與初始化
+         * ============================================================================
+         */
+        let currentState = {
+            deckModeId: "FULL_78",
+            selectedSpreadId: "timeflow",
+            question: "",
+            shuffledDeck: [],
+            drawnCards: [],
+            shuffleTimer: null,
+            galleryCategory: "ALL",
+            lastSynthesisReport: null,
+            userProfile: {
+                isCalibrated: false,
+                name: "神秘旅人",
+                dob: "",
+                location: "未指定",
+                zodiac: null,
+                lifePath: null
+            }
+        };
+
+        const PROFILE_STORAGE_KEY = "celestial_tarot_querent_profile_v1";
+
+        window.addEventListener("DOMContentLoaded", () => {
+            renderDeckModeOptions();
+            renderSpreadOptions();
+            renderArcanaGallery();
+            initOnboardingDialogue();
+        });
+
+        function showToast(message, icon = "✦") {
+            const container = document.getElementById("toastContainer");
+            const toast = document.createElement("div");
+            toast.className = "pointer-events-auto bg-cosmic-900/95 border border-gold/60 text-gold-light px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-2.5 text-xs sm:text-sm chat-bubble-enter";
+            toast.innerHTML = `<span class="text-gold text-base">${icon}</span><span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = "0";
+                toast.style.transform = "translateY(-8px)";
+                toast.style.transition = "all 0.3s ease";
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        function getCurrentDeckModeObj() {
+            return DECK_MODES.find(m => m.id === currentState.deckModeId) || DECK_MODES[0];
+        }
+
+        function getCurrentSpread() {
+            return CLASSIC_SPREADS.find(s => s.id === currentState.selectedSpreadId) || CLASSIC_SPREADS[1];
+        }
+
+        /**
+         * ============================================================================
+         * 5. 階段零 (Step 0)：星辰引導師互動對話與命理校準引擎
+         * ============================================================================
+         */
+        function calculateZodiacSign(dobStr) {
+            if (!dobStr) return null;
+            const parts = dobStr.split("-");
+            if (parts.length !== 3) return null;
+            const month = parseInt(parts[1], 10);
+            const day = parseInt(parts[2], 10);
+
+            const signs = [
+                { name: "摩羯座", en: "Capricorn", icon: "♑", elementKey: "EARTH", elementName: "土元素", trait: "務實堅毅、目標導向", endMonth: 1, endDay: 19 },
+                { name: "水瓶座", en: "Aquarius", icon: "♒", elementKey: "AIR", elementName: "風元素", trait: "獨立創新、洞察未來", endMonth: 2, endDay: 18 },
+                { name: "雙魚座", en: "Pisces", icon: "♓", elementKey: "WATER", elementName: "水元素", trait: "直覺敏銳、溫柔共情", endMonth: 3, endDay: 20 },
+                { name: "牡羊座", en: "Aries", icon: "♈", elementKey: "FIRE", elementName: "火元素", trait: "果敢開創、熱情直接", endMonth: 4, endDay: 19 },
+                { name: "金牛座", en: "Taurus", icon: "♉", elementKey: "EARTH", elementName: "土元素", trait: "穩健踏實、重視質感", endMonth: 5, endDay: 20 },
+                { name: "雙子座", en: "Gemini", icon: "♊", elementKey: "AIR", elementName: "風元素", trait: "思維敏捷、善於溝通", endMonth: 6, endDay: 21 },
+                { name: "巨蟹座", en: "Cancer", icon: "♋", elementKey: "WATER", elementName: "水元素", trait: "細膩守護、重視安全感", endMonth: 7, endDay: 22 },
+                { name: "獅子座", en: "Leo", icon: "♌", elementKey: "FIRE", elementName: "火元素", trait: "自信耀眼、慷慨領袖", endMonth: 8, endDay: 22 },
+                { name: "處女座", en: "Virgo", icon: "♍", elementKey: "EARTH", elementName: "土元素", trait: "精準分析、追求完美", endMonth: 9, endDay: 22 },
+                { name: "天秤座", en: "Libra", icon: "♎", elementKey: "AIR", elementName: "風元素", trait: "追求平衡、優雅協調", endMonth: 10, endDay: 23 },
+                { name: "天蠍座", en: "Scorpio", icon: "♏", elementKey: "WATER", elementName: "水元素", trait: "深度洞察、破繭重生", endMonth: 11, endDay: 22 },
+                { name: "射手座", en: "Sagittarius", icon: "♐", elementKey: "FIRE", elementName: "火元素", trait: "自由遠見、樂觀探索", endMonth: 12, endDay: 21 },
+                { name: "摩羯座", en: "Capricorn", icon: "♑", elementKey: "EARTH", elementName: "土元素", trait: "務實堅毅、目標導向", endMonth: 12, endDay: 31 }
+            ];
+
+            for (const s of signs) {
+                if (month < s.endMonth || (month === s.endMonth && day <= s.endDay)) {
+                    return s;
+                }
+            }
+            return signs[0];
+        }
+
+        function calculateLifePathNumber(dobStr) {
+            if (!dobStr) return null;
+            const digits = dobStr.replace(/\D/g, "");
+            if (!digits) return null;
+
+            let sum = digits.split("").reduce((acc, d) => acc + parseInt(d, 10), 0);
+            while (sum > 9 && sum !== 11 && sum !== 22 && sum !== 33) {
+                sum = String(sum).split("").reduce((acc, d) => acc + parseInt(d, 10), 0);
+            }
+
+            const lifePathMeanings = {
+                1: { title: "開創領袖數", archetype: "對應大秘儀【I 魔術師】", desc: "具備獨立開創與自我顯化的天賦" },
+                2: { title: "和諧直覺數", archetype: "對應大秘儀【II 女祭司】", desc: "擅長傾聽合作與細膩的直覺洞察" },
+                3: { title: "創意表達數", archetype: "對應大秘儀【III 皇后】", desc: "充滿藝術美感、熱情溝通與豐盛創造力" },
+                4: { title: "穩固秩序數", archetype: "對應大秘儀【IV 皇帝】", desc: "擅長建立結構、務實規劃與穩健執行" },
+                5: { title: "自由蛻變數", archetype: "對應大秘儀【V 教皇／冒險者】", desc: "渴望突破框架、適應力強且擁抱變化" },
+                6: { title: "愛與責任數", archetype: "對應大秘儀【VI 戀人】", desc: "重視關係承諾、療癒他人與價值和諧" },
+                7: { title: "真理探索數", archetype: "對應大秘儀【VII 戰車／隱者】", desc: "追求深度思考、靈性覺察與事實真相" },
+                8: { title: "豐盛掌舵數", archetype: "對應大秘儀【VIII 力量／正義】", desc: "具備強大的現實掌控力、執行魄力與顯化能量" },
+                9: { title: "慈悲圓滿數", archetype: "對應大秘儀【IX 隱者／世界】", desc: "擁有宏觀視野、同理包容與智慧傳承特質" },
+                11: { title: "高頻靈感大師數", archetype: "雙重直覺天線", desc: "擁有極強的直覺共時性與精神啟發力" },
+                22: { title: "建築大師數", archetype: "夢想落地顯化者", desc: "能將宏大願景轉化為穩固現實的實踐者" },
+                33: { title: "大愛療癒大師數", archetype: "無私奉獻引導者", desc: "自帶溫暖療癒與引導他人的高頻能量" }
+            };
+
+            return {
+                number: sum,
+                ...(lifePathMeanings[sum] || lifePathMeanings[1])
+            };
+        }
+
+        function appendChatMessage(sender, htmlContent) {
+            const container = document.getElementById("chatMessagesContainer");
+            const wrapper = document.createElement("div");
+            wrapper.className = `flex items-start gap-3 chat-bubble-enter ${sender === "user" ? "justify-end" : "justify-start"}`;
+
+            if (sender === "guide") {
+                wrapper.innerHTML = `
+                    <div class="w-9 h-9 rounded-full bg-cosmic-900 border border-gold/60 flex items-center justify-center text-base flex-shrink-0 mt-0.5 shadow">
+                        🔮
+                    </div>
+                    <div class="max-w-[82%] sm:max-w-[76%] bg-cosmic-900/90 border border-gold/35 rounded-2xl rounded-tl-sm px-4 py-3 text-xs sm:text-sm text-gold-light/95 leading-relaxed shadow-md">
+                        ${htmlContent}
+                    </div>
+                `;
+            } else {
+                wrapper.innerHTML = `
+                    <div class="max-w-[80%] sm:max-w-[72%] bg-gradient-to-r from-gold-dark/95 to-gold/95 text-cosmic-900 font-semibold rounded-2xl rounded-tr-sm px-4 py-2.5 text-xs sm:text-sm leading-relaxed shadow-md">
+                        ${htmlContent}
+                    </div>
+                    <div class="w-9 h-9 rounded-full bg-gold/20 border border-gold flex items-center justify-center text-sm font-bold text-gold flex-shrink-0 mt-0.5">
+                        ✦
+                    </div>
+                `;
+            }
+
+            container.appendChild(wrapper);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function showGuideTyping(callback, delay = 520) {
+            const container = document.getElementById("chatMessagesContainer");
+            const typingEl = document.createElement("div");
+            typingEl.id = "guideTypingBubble";
+            typingEl.className = "flex items-center gap-3 chat-bubble-enter";
+            typingEl.innerHTML = `
+                <div class="w-9 h-9 rounded-full bg-cosmic-900 border border-gold/60 flex items-center justify-center text-base flex-shrink-0">
+                    🔮
+                </div>
+                <div class="bg-cosmic-900/80 border border-gold/25 rounded-2xl rounded-tl-sm px-4 py-3 flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-gold typing-dot"></span>
+                    <span class="w-2 h-2 rounded-full bg-gold typing-dot"></span>
+                    <span class="w-2 h-2 rounded-full bg-gold typing-dot"></span>
+                </div>
+            `;
+            container.appendChild(typingEl);
+            container.scrollTop = container.scrollHeight;
+
+            setTimeout(() => {
+                const el = document.getElementById("guideTypingBubble");
+                if (el) el.remove();
+                callback();
+            }, delay);
+        }
+
+        function setChatInputStep(stepNum) {
+            ["chatStep1Name", "chatStep2Dob", "chatStep3Location", "chatStep4Complete"].forEach((id, idx) => {
+                const el = document.getElementById(id);
+                if (el) {
+                    if (idx + 1 === stepNum) el.classList.remove("hidden");
+                    else el.classList.add("hidden");
+                }
+            });
+        }
+
+        function initOnboardingDialogue() {
+            const container = document.getElementById("chatMessagesContainer");
+            container.innerHTML = "";
+            setChatInputStep(1);
+
+            try {
+                const saved = localStorage.getItem(PROFILE_STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    if (parsed && parsed.name && parsed.dob) {
+                        const btn = document.getElementById("loadSavedProfileBtn");
+                        btn.classList.remove("hidden");
+                        btn.textContent = `✨ 載入上次資料 (${parsed.name})`;
+                    }
+                }
+            } catch (e) {}
+
+            appendChatMessage(
+                "guide",
+                `歡迎來到<strong class="text-gold">星辰秘境塔羅聖殿</strong>。<br>在為您展開 78 張偉特塔羅牌陣之前，我需要先校準您的個人能量頻率，讓牌卡的指引能精準對應到您的生命軌跡。<br><br>首先，請問我該如何<strong class="text-gold">稱呼您（姓名或暱稱）</strong>呢？`
+            );
+            setTimeout(() => {
+                const nameInput = document.getElementById("onboardNameInput");
+                if (nameInput) nameInput.focus();
+            }, 200);
+        }
+
+        function submitChatName() {
+            const input = document.getElementById("onboardNameInput");
+            const val = input.value.trim();
+            if (!val) {
+                showToast("請先輸入您的姓名或稱呼喔！", "✍️");
+                input.focus();
+                return;
+            }
+
+            currentState.userProfile.name = val;
+            appendChatMessage("user", `你好，請叫我「${val}」。`);
+            setChatInputStep(0);
+
+            showGuideTyping(() => {
+                appendChatMessage(
+                    "guide",
+                    `很高興認識您，<strong class="text-gold">${val}</strong> ✨ 您的名字已融入今晚的星盤契印中。<br><br>接下來，請告訴我您的<strong class="text-gold">出生年月日</strong>，我將為您推算先天太陽星座與生命靈數原力：`
+                );
+                setChatInputStep(2);
+            }, 480);
+        }
+
+        function submitChatDob() {
+            const input = document.getElementById("onboardDobInput");
+            const val = input.value;
+            if (!val) {
+                showToast("請選擇您的出生年月日！", "📅");
+                input.focus();
+                return;
+            }
+
+            const zodiac = calculateZodiacSign(val);
+            const lifePath = calculateLifePathNumber(val);
+            currentState.userProfile.dob = val;
+            currentState.userProfile.zodiac = zodiac;
+            currentState.userProfile.lifePath = lifePath;
+
+            const formattedDob = val.replace(/-/g, " / ");
+            appendChatMessage("user", `我的出生年月日是 ${formattedDob}。`);
+            setChatInputStep(0);
+
+            showGuideTyping(() => {
+                appendChatMessage(
+                    "guide",
+                    `星盤校準完成！${currentState.userProfile.name}，您的先天能量為：<br>
+                    • 太陽星座：<strong class="text-gold">${zodiac.icon} ${zodiac.name}（${zodiac.elementName}）</strong> — ${zodiac.trait}<br>
+                    • 生命靈數：<strong class="text-gold">${lifePath.number} 號「${lifePath.title}」</strong>（${lifePath.archetype}）<br><br>
+                    最後一步，請告訴我您目前所在的<strong class="text-gold">居住地（城市或地區）</strong>，讓我們連結您當下的現實磁場：`
+                );
+                setChatInputStep(3);
+                setTimeout(() => {
+                    const locInput = document.getElementById("onboardLocationInput");
+                    if (locInput) locInput.focus();
+                }, 150);
+            }, 600);
+        }
+
+        function quickSelectLocation(city) {
+            const input = document.getElementById("onboardLocationInput");
+            input.value = city;
+            submitChatLocation();
+        }
+
+        function submitChatLocation() {
+            const input = document.getElementById("onboardLocationInput");
+            const val = input.value.trim();
+            if (!val) {
+                showToast("請選擇或輸入您目前的居住地！", "📍");
+                input.focus();
+                return;
+            }
+
+            currentState.userProfile.location = val;
+            currentState.userProfile.isCalibrated = true;
+
+            try {
+                localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify({
+                    name: currentState.userProfile.name,
+                    dob: currentState.userProfile.dob,
+                    location: currentState.userProfile.location
+                }));
+            } catch (e) {}
+
+            appendChatMessage("user", `我目前居住在「${val}」。`);
+            setChatInputStep(0);
+
+            showGuideTyping(() => {
+                const { name, zodiac, lifePath, location } = currentState.userProfile;
+                appendChatMessage(
+                    "guide",
+                    `太好了！來自<strong class="text-gold">${location}</strong>的<strong class="text-gold">${name}</strong>，您的個人頻率（${zodiac.icon}${zodiac.name} × 生命靈數 ${lifePath.number}）已與 78 張偉特塔羅完成共鳴校準。<br><br>現在，請點擊下方按鈕進入牌陣大廳，默念您心中的問題並抽出屬於您的指引牌卡吧！`
+                );
+                setChatInputStep(4);
+            }, 550);
+        }
+
+        function loadSavedUserProfile() {
+            try {
+                const saved = localStorage.getItem(PROFILE_STORAGE_KEY);
+                if (!saved) return;
+                const parsed = JSON.parse(saved);
+                if (parsed && parsed.name && parsed.dob && parsed.location) {
+                    currentState.userProfile = {
+                        isCalibrated: true,
+                        name: parsed.name,
+                        dob: parsed.dob,
+                        location: parsed.location,
+                        zodiac: calculateZodiacSign(parsed.dob),
+                        lifePath: calculateLifePathNumber(parsed.dob)
+                    };
+                    proceedToSetupStage();
+                    showToast(`已為您載入「${parsed.name}」的星盤資料！`, "✨");
+                }
+            } catch (e) {}
+        }
+
+        function skipOnboardingToSetup() {
+            proceedToSetupStage();
+            showToast("已略過資料校準，您隨時可點擊「編輯個人資料」補充", "🔮");
+        }
+
+        function reopenOnboardingDialogue() {
+            document.getElementById("stepSetup").classList.add("hidden");
+            document.getElementById("stepOnboarding").classList.remove("hidden");
+
+            if (currentState.userProfile.name && currentState.userProfile.name !== "神秘旅人") {
+                document.getElementById("onboardNameInput").value = currentState.userProfile.name;
+            }
+            if (currentState.userProfile.dob) {
+                document.getElementById("onboardDobInput").value = currentState.userProfile.dob;
+            }
+            if (currentState.userProfile.location && currentState.userProfile.location !== "未指定") {
+                document.getElementById("onboardLocationInput").value = currentState.userProfile.location;
+            }
+
+            initOnboardingDialogue();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        function proceedToSetupStage() {
+            updateQuerentProfileBanner();
+            document.getElementById("stepOnboarding").classList.add("hidden");
+            document.getElementById("stepSetup").classList.remove("hidden");
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        function updateQuerentProfileBanner() {
+            const p = currentState.userProfile;
+            const nameEl = document.getElementById("bannerQuerentName");
+            const astroEl = document.getElementById("bannerQuerentAstro");
+            const detailEl = document.getElementById("bannerQuerentDetails");
+
+            if (p.isCalibrated && p.zodiac && p.lifePath) {
+                nameEl.textContent = `求問者：${p.name}`;
+                astroEl.textContent = `${p.zodiac.icon} ${p.zodiac.name} (${p.zodiac.elementName}) ｜ 生命靈數 ${p.lifePath.number} (${p.lifePath.title})`;
+                detailEl.textContent = `出生日期：${p.dob.replace(/-/g, "/")} ｜ 目前居住地：${p.location}`;
+            } else {
+                nameEl.textContent = `求問者：${p.name}`;
+                astroEl.textContent = `尚未進行生辰與居住地校準`;
+                detailEl.textContent = `補充生辰與居住地可解鎖專屬「個人命理與居住地共振校準」深度解析`;
+            }
+        }
+
+        /**
+         * ============================================================================
+         * 6. 階段一與階段二：設定牌組、牌陣與洗牌儀式
+         * ============================================================================
+         */
+        function fillSampleQuestion(q) {
+            document.getElementById("questionInput").value = q;
+            showToast("已帶入占卜問題靈感", "🕯️");
+        }
+
+        function renderDeckModeOptions() {
+            const container = document.getElementById("deckModeContainer");
+            container.innerHTML = DECK_MODES.map(mode => {
+                const isSelected = mode.id === currentState.deckModeId;
+                return `
+                    <button
+                        type="button"
+                        onclick="selectDeckMode('${mode.id}')"
+                        class="text-left p-4 rounded-2xl border transition-all ${
+                            isSelected
+                                ? "bg-gold/15 border-gold shadow-lg shadow-gold/10"
+                                : "bg-cosmic-900/75 border-gold/25 hover:border-gold/50"
+                        }"
+                    >
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="font-bold text-sm ${isSelected ? "text-gold" : "text-gold-light"}">${mode.name}</span>
+                            <span class="text-xs ${isSelected ? "text-gold" : "text-transparent"}">✦</span>
+                        </div>
+                        <p class="text-xs text-gold-light/70 leading-relaxed">${mode.desc}</p>
+                    </button>
+                `;
+            }).join("");
+        }
+
+        function selectDeckMode(modeId) {
+            currentState.deckModeId = modeId;
+            renderDeckModeOptions();
+        }
+
+        function renderSpreadOptions() {
+            const container = document.getElementById("spreadOptionsContainer");
+            container.innerHTML = CLASSIC_SPREADS.map(sp => {
+                const isSelected = sp.id === currentState.selectedSpreadId;
+                return `
+                    <button
+                        type="button"
+                        onclick="selectSpread('${sp.id}')"
+                        class="text-left p-4 sm:p-5 rounded-2xl border transition-all ${
+                            isSelected
+                                ? "bg-gradient-to-br from-gold/20 to-cosmic-900 border-gold shadow-lg shadow-gold/15"
+                                : "bg-cosmic-900/75 border-gold/25 hover:border-gold/55"
+                        }"
+                    >
+                        <div class="flex items-center justify-between gap-2 mb-1.5">
+                            <div class="flex items-center gap-2">
+                                <span class="text-xl">${sp.icon}</span>
+                                <span class="font-bold text-base ${isSelected ? "text-gold" : "text-gold-light"}">${sp.name}</span>
+                            </div>
+                            <span class="text-xs px-2.5 py-0.5 rounded-full border ${
+                                isSelected ? "bg-gold text-cosmic-900 border-gold font-bold" : "bg-cosmic-800 text-gold/80 border-gold/30"
+                            }">抽 ${sp.count} 張</span>
+                        </div>
+                        <div class="text-xs text-gold/90 font-medium mb-1">${sp.subtitle}</div>
+                        <p class="text-xs text-gold-light/70 leading-relaxed">${sp.desc}</p>
+                    </button>
+                `;
+            }).join("");
+        }
+
+        function selectSpread(spreadId) {
+            currentState.selectedSpreadId = spreadId;
+            renderSpreadOptions();
+        }
+
+        function fisherYatesShuffle(deck) {
+            const arr = deck.map(card => ({
+                card,
+                isReversed: Math.random() < 0.5
+            }));
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function startShufflingRitual() {
+            const qInput = document.getElementById("questionInput").value.trim();
+            currentState.question = qInput || "請宇宙為我指引當下最需要看見的生命訊息與行動方向";
+
+            const modeObj = getCurrentDeckModeObj();
+            currentState.shuffledDeck = fisherYatesShuffle(modeObj.getDeck());
+            currentState.drawnCards = [];
+
+            document.getElementById("stepSetup").classList.add("hidden");
+            const shuffleSec = document.getElementById("stepShuffling");
+            shuffleSec.classList.remove("hidden");
+            shuffleSec.classList.add("flex");
+            document.getElementById("shufflingQuestionEcho").textContent = `「${currentState.question}」`;
+
+            window.scrollTo({ top: 0, behavior: "smooth" });
+
+            currentState.shuffleTimer = setTimeout(() => {
+                shuffleSec.classList.add("hidden");
+                shuffleSec.classList.remove("flex");
+                enterReadingTable();
+            }, 1500);
+        }
+
+        /**
+         * ============================================================================
+         * 7. 階段三 (Step 3)：抽牌桌、3D 翻牌互動
+         * ============================================================================
+         */
+        function enterReadingTable() {
+            const readingSec = document.getElementById("stepReading");
+            readingSec.classList.remove("hidden");
+            readingSec.classList.add("flex");
+
+            document.getElementById("readingResultPanel").classList.add("hidden");
+            document.getElementById("deckSelectionArea").classList.remove("hidden");
+            document.getElementById("autoDrawBtn").classList.remove("hidden");
+            document.getElementById("flipAllBtn").classList.add("hidden");
+
+            const spread = getCurrentSpread();
+            const modeObj = getCurrentDeckModeObj();
+            const p = currentState.userProfile;
+
+            document.getElementById("readingQuerentBadge").textContent = p.isCalibrated && p.zodiac
+                ? `🪪 ${p.name}（${p.zodiac.name}・靈數${p.lifePath.number}・${p.location}）`
+                : `🪪 ${p.name}`;
+            document.getElementById("activeSpreadBadge").textContent = `${spread.icon} ${spread.name}`;
+            document.getElementById("activeDeckModeBadge").textContent = modeObj.badge;
+            document.getElementById("activeQuestionDisplay").textContent = `占卜問題：「${currentState.question}」`;
+            document.getElementById("spreadTableTitle").textContent = `${spread.icon} ${spread.name}（共 ${spread.count} 個能量位置）`;
+
+            renderCardFan();
+            renderSpreadSlots();
+            updateReadingProgressUI();
+        }
+
+        function renderCardFan() {
+            const container = document.getElementById("cardFanContainer");
+            const drawnIndices = new Set(currentState.drawnCards.map(d => d.deckIndex));
+            const totalPool = currentState.shuffledDeck.length;
+
+            document.getElementById("deckPoolCountLabel").textContent = `Deck Pool: ${totalPool} Cards`;
+
+            container.innerHTML = currentState.shuffledDeck.map((_, idx) => {
+                const isDrawn = drawnIndices.has(idx);
+                return `
+                    <button
+                        type="button"
+                        ${isDrawn ? "disabled" : ""}
+                        onclick="drawCardAtIndex(${idx})"
+                        title="憑直覺點選第 ${idx + 1} 張牌"
+                        class="deck-fan-item relative flex-shrink-0 w-14 sm:w-16 h-24 sm:h-28 rounded-xl mystic-card-back flex flex-col items-center justify-center shadow-lg ${
+                            isDrawn ? "opacity-20 cursor-not-allowed scale-90" : "cursor-pointer"
+                        }"
+                    >
+                        <span class="text-gold/80 text-base sm:text-lg">✦</span>
+                        <span class="text-[10px] font-cinzel text-gold/55 mt-1">${String(idx + 1).padStart(2, "0")}</span>
+                    </button>
+                `;
+            }).join("");
+        }
+
+        function drawCardAtIndex(deckIndex) {
+            const spread = getCurrentSpread();
+            if (currentState.drawnCards.length >= spread.count) return;
+            if (currentState.drawnCards.some(d => d.deckIndex === deckIndex)) return;
+
+            const item = currentState.shuffledDeck[deckIndex];
+            currentState.drawnCards.push({
+                card: item.card,
+                isReversed: item.isReversed,
+                flipped: false,
+                deckIndex
+            });
+
+            renderCardFan();
+            renderSpreadSlots();
+            updateReadingProgressUI();
+
+            if (currentState.drawnCards.length === spread.count) {
+                showToast("所有牌卡已抽取完畢！請點擊牌面翻開揭示指引", "🔮");
+            }
+        }
+
+        function autoDrawRemaining() {
+            const spread = getCurrentSpread();
+            const drawnIndices = new Set(currentState.drawnCards.map(d => d.deckIndex));
+            const available = [];
+            for (let i = 0; i < currentState.shuffledDeck.length; i++) {
+                if (!drawnIndices.has(i)) available.push(i);
+            }
+
+            while (currentState.drawnCards.length < spread.count && available.length > 0) {
+                const randPos = Math.floor(Math.random() * available.length);
+                const chosenIdx = available.splice(randPos, 1)[0];
+                const item = currentState.shuffledDeck[chosenIdx];
+                currentState.drawnCards.push({
+                    card: item.card,
+                    isReversed: item.isReversed,
+                    flipped: false,
+                    deckIndex: chosenIdx
+                });
+            }
+
+            renderCardFan();
+            renderSpreadSlots();
+            updateReadingProgressUI();
+            showToast("已為您完成感應抽牌，點擊卡片翻開牌面！", "✨");
+        }
+
+        function updateReadingProgressUI() {
+            const spread = getCurrentSpread();
+            const drawnLen = currentState.drawnCards.length;
+            const remaining = spread.count - drawnLen;
+
+            document.getElementById("drawProgressText").textContent = `已抽取 ${drawnLen} / ${spread.count} 張`;
+            document.getElementById("remainingDrawCount").textContent = remaining;
+
+            if (remaining <= 0) {
+                document.getElementById("deckSelectionArea").classList.add("hidden");
+                document.getElementById("autoDrawBtn").classList.add("hidden");
+                const allFlipped = currentState.drawnCards.every(d => d.flipped);
+                if (!allFlipped) {
+                    document.getElementById("flipAllBtn").classList.remove("hidden");
+                    document.getElementById("spreadInstructionHint").textContent = "✨ 抽牌完成！請逐一點擊下方牌背（或按「一鍵全數翻開」）揭示牌義";
+                } else {
+                    document.getElementById("flipAllBtn").classList.add("hidden");
+                    document.getElementById("spreadInstructionHint").textContent = "📜 所有牌卡皆已揭示，下方已為您生成完整星辰深度解讀報告";
+                }
+            } else {
+                document.getElementById("spreadInstructionHint").textContent = `請從上方牌列中憑直覺點選還需抽取的 ${remaining} 張牌卡`;
+            }
+        }
+
+        function getSuitColorTheme(elementKey) {
+            const map = {
+                FIRE: { border: "border-amber-400/70", bg: "from-amber-950/85 via-cosmic-900 to-red-950/75", badge: "bg-amber-500/20 text-amber-200 border-amber-400/40" },
+                WATER: { border: "border-cyan-400/70", bg: "from-cyan-950/85 via-cosmic-900 to-blue-950/75", badge: "bg-cyan-500/20 text-cyan-200 border-cyan-400/40" },
+                AIR: { border: "border-purple-400/70", bg: "from-indigo-950/85 via-cosmic-900 to-purple-950/75", badge: "bg-purple-500/20 text-purple-200 border-purple-400/40" },
+                EARTH: { border: "border-emerald-400/70", bg: "from-emerald-950/85 via-cosmic-900 to-teal-950/75", badge: "bg-emerald-500/20 text-emerald-200 border-emerald-400/40" }
+            };
+            return map[elementKey] || map.FIRE;
+        }
+
+        function renderSpreadSlots() {
+            const spread = getCurrentSpread();
+            const grid = document.getElementById("spreadSlotsGrid");
+
+            if (spread.count === 1) {
+                grid.className = "grid grid-cols-1 gap-6 justify-items-center";
+            } else if (spread.count === 4) {
+                grid.className = "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 justify-items-center";
+            } else {
+                grid.className = "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 justify-items-center";
+            }
+
+            grid.innerHTML = spread.positions.map((pos, idx) => {
+                const drawn = currentState.drawnCards[idx];
+
+                if (!drawn) {
+                    return `
+                        <div class="w-full max-w-[260px] flex flex-col items-center">
+                            <div class="text-center mb-2.5">
+                                <span class="text-xs font-bold text-gold bg-gold/10 border border-gold/30 px-3 py-0.5 rounded-full">位置 ${idx + 1}：${pos.title}</span>
+                                <p class="text-[11px] text-gold-light/60 mt-1">${pos.hint}</p>
+                            </div>
+                            <div class="w-52 h-80 rounded-2xl border-2 border-dashed border-gold/35 bg-cosmic-900/50 flex flex-col items-center justify-center p-4 text-center">
+                                <span class="text-2xl text-gold/35 mb-2">✧</span>
+                                <span class="text-xs text-gold-light/45">等待直覺抽牌入位</span>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                const { card, isReversed, flipped } = drawn;
+                const theme = getSuitColorTheme(card.elementKey);
+
+                return `
+                    <div class="w-full max-w-[260px] flex flex-col items-center">
+                        <div class="text-center mb-2.5">
+                            <span class="text-xs font-bold text-gold bg-gold/15 border border-gold/40 px-3 py-0.5 rounded-full">位置 ${idx + 1}：${pos.title}</span>
+                            <p class="text-[11px] text-gold-light/65 mt-1">${pos.hint}</p>
+                        </div>
+
+                        <div onclick="flipCardAtSlot(${idx})" class="tarot-perspective w-56 h-84 sm:h-[340px] cursor-pointer group">
+                            <div class="tarot-card-inner ${flipped ? "is-flipped" : ""}">
+                                <!-- 牌背 -->
+                                <div class="tarot-face mystic-card-back flex flex-col items-center justify-center p-5 text-center shadow-2xl group-hover:border-gold transition">
+                                    <div class="w-36 h-56 border border-gold/35 rounded-xl flex flex-col items-center justify-center p-3">
+                                        <span class="text-3xl text-gold mb-2 animate-pulse">✦</span>
+                                        <span class="font-cinzel text-xs tracking-widest text-gold/80">CELESTIAL TAROT</span>
+                                        <span class="text-xs text-gold-light/85 mt-3 bg-cosmic-950/80 border border-gold/40 px-3 py-1 rounded-full">點擊翻開牌面</span>
+                                    </div>
+                                </div>
+
+                                <!-- 牌面 -->
+                                <div class="tarot-face tarot-face-front bg-gradient-to-b ${theme.bg} border-2 ${theme.border} p-4 flex flex-col justify-between shadow-2xl">
+                                    <div class="flex items-center justify-between text-xs">
+                                        <span class="font-cinzel font-bold text-gold">${card.num}</span>
+                                        <span class="px-2 py-0.5 rounded-full text-[11px] font-bold border ${
+                                            isReversed ? "bg-rose-950/90 text-rose-200 border-rose-400/50" : "bg-emerald-950/90 text-emerald-200 border-emerald-400/50"
+                                        }">
+                                            ${isReversed ? "逆位 Reversed" : "正位 Upright"}
+                                        </span>
+                                    </div>
+
+                                    <div class="my-auto flex flex-col items-center text-center py-2">
+                                        <div class="w-24 h-24 rounded-full bg-cosmic-950/70 border border-gold/45 flex items-center justify-center text-5xl shadow-inner mb-3 transition-transform duration-500 ${isReversed ? "rotate-180" : ""}">
+                                            ${card.icon}
+                                        </div>
+                                        <div class="text-[11px] text-gold/80 tracking-wider">${card.suitName}</div>
+                                        <h4 class="text-xl font-bold text-gold-light mt-0.5">${card.name}</h4>
+                                        <div class="text-[11px] font-cinzel text-gold/65">${card.en}</div>
+                                    </div>
+
+                                    <div class="bg-cosmic-950/80 border border-gold/25 rounded-xl p-2.5 text-center">
+                                        <div class="text-[10px] ${theme.badge} inline-block px-2 py-0.5 rounded-full border mb-1">${card.element}</div>
+                                        <p class="text-[11px] text-gold-light/90 leading-snug line-clamp-2">
+                                            ${isReversed ? card.reversedKw : card.uprightKw}
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        function flipCardAtSlot(slotIdx) {
+            const drawn = currentState.drawnCards[slotIdx];
+            if (!drawn || drawn.flipped) return;
+            drawn.flipped = true;
+            renderSpreadSlots();
+            updateReadingProgressUI();
+            checkAllFlippedAndRevealReport();
+        }
+
+        function flipAllDrawnCards() {
+            currentState.drawnCards.forEach(d => d.flipped = true);
+            renderSpreadSlots();
+            updateReadingProgressUI();
+            checkAllFlippedAndRevealReport();
+        }
+
+        function checkAllFlippedAndRevealReport() {
+            const spread = getCurrentSpread();
+            if (currentState.drawnCards.length === spread.count && currentState.drawnCards.every(d => d.flipped)) {
+                renderComprehensiveReading();
+                const panel = document.getElementById("readingResultPanel");
+                panel.classList.remove("hidden");
+                setTimeout(() => {
+                    panel.scrollIntoView({ behavior: "smooth", block: "start" });
+                }, 350);
+            }
+        }
+
+        /**
+         * ============================================================================
+         * 8. 深度占卜結果分析引擎（個人星盤共振 + 牌陣推演 + 五維度能量 + 元素 + 行動建議）
+         * ============================================================================
+         */
+        function buildQuerentPersonalResonance(profile, elemCounts) {
+            if (!profile.isCalibrated || !profile.zodiac || !profile.lifePath) {
+                return {
+                    html: `
+                        <div class="bg-cosmic-900/85 border border-gold/35 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <div>
+                                <div class="text-xs font-cinzel text-gold/80 uppercase tracking-widest">Personal Resonance Uncalibrated</div>
+                                <h3 class="text-base sm:text-lg font-bold text-gold-light mt-0.5">🪪 尚未校準求問者星盤與居住地磁場</h3>
+                                <p class="text-xs sm:text-sm text-gold-light/75 mt-1">
+                                    本次為「${profile.name}」進行通用能量解讀。若希望結合您的太陽星座、生命靈數與居住地進行個人化校準，可重新占卜並完成對話引導。
+                                </p>
+                            </div>
+                        </div>
+                    `,
+                    textSummary: `【求問者資料】：${profile.name}（未輸入生辰與居住地，採用通用星盤能量解讀）`
+                };
+            }
+
+            const { name, dob, location, zodiac, lifePath } = profile;
+            const natElem = zodiac.elementKey;
+            const natElemCount = elemCounts[natElem] || 0;
+
+            let resonanceComment = "";
+            if (natElemCount >= 2) {
+                resonanceComment = `本次抽牌中出現了高達 ${natElemCount} 張與您本命「${zodiac.elementName}」同頻的牌卡！這代表宇宙正強力放大您與生俱來的天賦（${zodiac.trait}），順著您最熟悉且直覺的方式處理此事，將能發揮主場優勢。`;
+            } else if (natElemCount === 1) {
+                resonanceComment = `牌陣中有 1 張牌與您的本命「${zodiac.elementName}」產生呼應，顯示您的先天特質（${zodiac.trait}）在關鍵時刻能派上用場，同時也需要適度融入牌陣中其他元素的智慧。`;
+            } else {
+                resonanceComment = `有趣的是，本次牌陣並未出現您本命的「${zodiac.elementName}」，這正是塔羅給「${name}」的重要成長提醒：宇宙邀請您暫時跳脫習慣的「${zodiac.name}」舒適圈模式，嘗試用牌陣主導的新視角來破局！`;
+            }
+
+            const groundingNote = `結合您目前居住在「${location}」的現實生活環境與您的生命靈數 ${lifePath.number}（${lifePath.title} — ${lifePath.desc}），建議您在「${location}」的日常步調中，刻意為自己保留靜心與落實計畫的空間，將牌陣啟示轉化為具體的生活行動。`;
+
+            const textSummary = [
+                `【求問者命理共振校準】：`,
+                `   • 求問者：${name}（生辰：${dob} ｜ ${zodiac.icon} ${zodiac.name}・${zodiac.elementName} ｜ 生命靈數 ${lifePath.number}「${lifePath.title}」 ｜ 居住地：${location}）`,
+                `   • 本命元素共鳴：${resonanceComment}`,
+                `   • 在地與靈數指引：${groundingNote}`
+            ].join("\n");
+
+            const html = `
+                <div class="bg-gradient-to-br from-purple-950/50 via-cosmic-900/95 to-cosmic-800/90 border border-gold/50 rounded-2xl p-5 sm:p-7 shadow-xl">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-gold/25 pb-4 mb-4">
+                        <div>
+                            <span class="text-xs font-cinzel text-gold tracking-widest uppercase">Querent Natal & Location Resonance</span>
+                            <h3 class="text-lg sm:text-xl font-bold text-gold-light flex items-center gap-2 mt-0.5">
+                                <span>🪪</span> 獻給「${name}」的個人命理與居住地共振校準
+                            </h3>
+                        </div>
+                        <div class="flex flex-wrap gap-1.5 text-xs">
+                            <span class="bg-cosmic-800 border border-gold/40 text-gold px-2.5 py-1 rounded-full">${zodiac.icon} ${zodiac.name} (${zodiac.elementName})</span>
+                            <span class="bg-cosmic-800 border border-gold/40 text-gold px-2.5 py-1 rounded-full">🔢 生命靈數 ${lifePath.number}</span>
+                            <span class="bg-cosmic-800 border border-gold/40 text-gold px-2.5 py-1 rounded-full">📍 ${location}</span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm text-gold-light/90 leading-relaxed">
+                        <div class="bg-cosmic-900/75 border border-gold/25 rounded-xl p-4">
+                            <div class="font-bold text-gold mb-1.5 flex items-center gap-1.5">
+                                <span>✨</span> 先天星座元素 × 牌陣能量共鳴
+                            </div>
+                            <p>${resonanceComment}</p>
+                        </div>
+                        <div class="bg-cosmic-900/75 border border-gold/25 rounded-xl p-4">
+                            <div class="font-bold text-gold mb-1.5 flex items-center gap-1.5">
+                                <span>🌍</span> ${location}在地磁場 × 靈數 ${lifePath.number} 顯化指引
+                            </div>
+                            <p>${groundingNote}</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            return { html, textSummary };
+        }
+
+        function computeFiveDimensions(drawnCards) {
+            let action = 55, emotion = 55, logic = 55, stability = 55, breakthrough = 55;
+
+            drawnCards.forEach(({ card, isReversed }) => {
+                const mod = isReversed ? -12 : 16;
+                if (card.elementKey === "FIRE") action += mod + 6;
+                if (card.elementKey === "WATER") emotion += mod + 6;
+                if (card.elementKey === "AIR") logic += mod + 6;
+                if (card.elementKey === "EARTH") stability += mod + 6;
+
+                if (card.arcana === "MAJOR") {
+                    breakthrough += isReversed ? 4 : 18;
+                    action += isReversed ? -4 : 6;
+                    emotion += isReversed ? -4 : 6;
+                } else {
+                    breakthrough += isReversed ? -6 : 8;
+                }
+            });
+
+            const clamp = v => Math.max(22, Math.min(96, Math.round(v)));
+            return [
+                { label: "行動推進力 (Fire)", score: clamp(action), color: "from-amber-500 to-orange-400" },
+                { label: "情感共鳴度 (Water)", score: clamp(emotion), color: "from-cyan-500 to-blue-400" },
+                { label: "邏輯清晰度 (Air)", score: clamp(logic), color: "from-purple-500 to-indigo-400" },
+                { label: "現實穩定度 (Earth)", score: clamp(stability), color: "from-emerald-500 to-teal-400" },
+                { label: "轉機與突破指數 (Arcana)", score: clamp(breakthrough), color: "from-gold-dark to-gold" }
+            ];
+        }
+
+        function analyzeElementalDynamics(elemCounts, total) {
+            const names = { FIRE: "火元素(行動)", WATER: "水元素(情感)", AIR: "風元素(思維)", EARTH: "土元素(現實)" };
+            const sorted = Object.entries(elemCounts).sort((a, b) => b[1] - a[1]);
+            const top = sorted[0];
+            const missing = sorted.filter(([, count]) => count === 0).map(([k]) => names[k]);
+
+            let dominantText = "";
+            if (top[1] === 0) {
+                dominantText = "四元素能量平均分佈。";
+            } else if (top[0] === "FIRE") {
+                dominantText = `牌陣由「火元素」主導（佔 ${Math.round((top[1] / total) * 100)}%），顯示現階段行動魄力、熱情與主動出擊是破局核心，切忌猶豫觀望。`;
+            } else if (top[0] === "WATER") {
+                dominantText = `牌陣由「水元素」主導（佔 ${Math.round((top[1] / total) * 100)}%），顯示情緒感受、人際默契與直覺洞察深深牽動局勢走向，宜柔克剛。`;
+            } else if (top[0] === "AIR") {
+                dominantText = `牌陣由「風元素」主導（佔 ${Math.round((top[1] / total) * 100)}%），顯示資訊收集、理性溝通與策略決斷是決定勝負的關鍵分水嶺。`;
+            } else {
+                dominantText = `牌陣由「土元素」主導（佔 ${Math.round((top[1] / total) * 100)}%），顯示資源累積、務實執行與財務安全感是當下最需穩固的基石。`;
+            }
+
+            const missingText = missing.length > 0
+                ? `牌陣中較缺乏「${missing.join("、")}」能量，提醒你在推進目標時，需刻意補強該領域的盲點（例如：缺水多傾聽感受、缺土注重落地執行、缺風加強溝通釐清、缺火提升行動決心）。`
+                : `火、水、風、土四元素在本次牌陣中皆有顯現，代表局勢具備全方位整合的平衡條件。`;
+
+            return { dominantText, missingText };
+        }
+
+        function analyzeNumerologyAndPatterns(drawnCards) {
+            const notes = [];
+            const aces = drawnCards.filter(d => d.card.rankValue === 1 && d.card.arcana === "MINOR");
+            const courts = drawnCards.filter(d => d.card.rankValue >= 11 && d.card.arcana === "MINOR");
+            const majors = drawnCards.filter(d => d.card.arcana === "MAJOR");
+
+            if (majors.length >= Math.ceil(drawnCards.length / 2)) {
+                notes.push(`高比例大阿爾克那（${majors.length}/${drawnCards.length}張）：顯示此問題牽動深層的人生課題或重要轉折點，非單純日常瑣事，影響力較為長遠。`);
+            }
+            if (aces.length >= 1) {
+                notes.push(`出現「王牌 Ace」能量（${aces.map(a => a.card.name).join("、")}）：象徵全新的種子與契機正要萌芽，適合啟動新計畫。`);
+            }
+            if (courts.length >= 1) {
+                notes.push(`出現「宮廷牌」人物原型（${courts.map(c => c.card.name).join("、")}）：暗示事件發展與特定關鍵人物的性格特質、或你所展現的處事角色密切相關。`);
+            }
+            if (notes.length === 0) {
+                notes.push("牌組數字分佈平穩，顯示事件正處於循序漸進的日常推進與累積階段，穩健處理細節即可掌控全局。");
+            }
+            return notes;
+        }
+
+        function buildSpreadSpecificSynthesis(spread, drawnCards) {
+            if (spread.id === "single") {
+                const { card, isReversed } = drawnCards[0];
+                const coreText = isReversed
+                    ? `宇宙透過【${card.name}（逆位）】提醒你：目前在「${card.reversedKw}」的議題上出現了能量卡點或需要重新校準。暫時放慢腳步、調整內在心態後，就能化解阻力。`
+                    : `宇宙透過【${card.name}（正位）】給予你明確的綠燈與祝福！當下的核心能量聚焦於「${card.uprightKw}」，順應這股能量果斷前進將帶來理想回應。`;
+                return {
+                    title: "單張直覺核心啟示",
+                    html: `<p class="text-sm sm:text-base text-gold-light/95 leading-relaxed">${coreText}</p>`,
+                    textSummary: coreText
+                };
+            }
+
+            if (spread.id === "timeflow") {
+                const [past, present, future] = drawnCards;
+                const arcType = !future.isReversed
+                    ? (present.isReversed ? "「先抑後揚．破繭轉機」" : "「順風續航．穩步開花」")
+                    : "「未雨綢繆．及時微調」";
+
+                const summary = `時間軸呈現${arcType}的演變軌跡：過去由【${past.card.name}(${past.isReversed ? "逆" : "正"})】奠定了「${past.isReversed ? past.card.reversedKw : past.card.uprightKw}」的背景成因；目前正處於【${present.card.name}(${present.isReversed ? "逆" : "正"})】的關鍵樞紐期；若順應目前節奏發展，未來三個月將走向【${future.card.name}(${future.isReversed ? "逆" : "正"})】所象徵的「${future.isReversed ? future.card.reversedKw : future.card.uprightKw}」局面。`;
+
+                return {
+                    title: `時間之流三階段脈絡推演（軌跡判定：${arcType}）`,
+                    html: `
+                        <p class="text-sm sm:text-base text-gold-light/95 leading-relaxed mb-4">${summary}</p>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                            <div class="bg-cosmic-800/80 border border-gold/25 rounded-xl p-3.5">
+                                <div class="text-gold font-bold mb-1">1. 過去成因：【${past.card.name}】</div>
+                                <p class="text-gold-light/80">${past.isReversed ? past.card.reversedKw : past.card.uprightKw}</p>
+                            </div>
+                            <div class="bg-cosmic-800/80 border border-gold/45 rounded-xl p-3.5">
+                                <div class="text-gold font-bold mb-1">2. 現在樞紐：【${present.card.name}】</div>
+                                <p class="text-gold-light/80">${present.isReversed ? present.card.reversedKw : present.card.uprightKw}</p>
+                            </div>
+                            <div class="bg-cosmic-800/80 border border-gold/25 rounded-xl p-3.5">
+                                <div class="text-gold font-bold mb-1">3. 未來趨勢：【${future.card.name}】</div>
+                                <p class="text-gold-light/80">${future.isReversed ? future.card.reversedKw : future.card.uprightKw}</p>
+                            </div>
+                        </div>
+                    `,
+                    textSummary: summary
+                };
+            }
+
+            if (spread.id === "relationship") {
+                const [you, them, dynamics, outcome] = drawnCards;
+                const sameElem = you.card.elementKey === them.card.elementKey;
+                const compatNote = sameElem
+                    ? `雙方目前展現出同頻的元素特質（皆為${you.card.element.split(" ")[0]}），容易理解彼此的思考邏輯，但也需留意在相同盲點上產生固執。`
+                    : `你的「${you.card.element.split(" ")[0]}」與對方的「${them.card.element.split(" ")[0]}」形成互補交會，彼此看待關係的切入點不同，坦誠表達需求能創造極佳化學反應。`;
+
+                const summary = `在關係互動中，你的狀態為【${you.card.name}(${you.isReversed ? "逆" : "正"})】，對方則處於【${them.card.name}(${them.isReversed ? "逆" : "正"})】。${compatNote} 目前兩人之間的互動磁場呈現【${dynamics.card.name}(${dynamics.isReversed ? "逆" : "正"})】，而關係的未來發展指向【${outcome.card.name}(${outcome.isReversed ? "逆" : "正"})】（${outcome.isReversed ? outcome.card.reversedKw : outcome.card.uprightKw}）。`;
+
+                return {
+                    title: "關係雙向能量與契合度推演",
+                    html: `
+                        <p class="text-sm sm:text-base text-gold-light/95 leading-relaxed mb-4">${summary}</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                            <div class="bg-cosmic-800/80 border border-gold/30 rounded-xl p-3.5">
+                                <div class="text-gold font-bold mb-1">你的能量：【${you.card.name}（${you.isReversed ? "逆位" : "正位"}）】</div>
+                                <p class="text-gold-light/80">${you.isReversed ? you.card.reversedKw : you.card.uprightKw}</p>
+                            </div>
+                            <div class="bg-cosmic-800/80 border border-gold/30 rounded-xl p-3.5">
+                                <div class="text-gold font-bold mb-1">對方能量：【${them.card.name}（${them.isReversed ? "逆位" : "正位"}）】</div>
+                                <p class="text-gold-light/80">${them.isReversed ? them.card.reversedKw : them.card.uprightKw}</p>
+                            </div>
+                        </div>
+                    `,
+                    textSummary: summary
+                };
+            }
+
+            // 二選一決策牌陣 (twochoice)
+            const [core, procA, outA, procB, outB] = drawnCards;
+            const calcPathScore = (proc, out) => {
+                let s = 68;
+                s += proc.isReversed ? -10 : 12;
+                s += out.isReversed ? -14 : 18;
+                if (out.card.arcana === "MAJOR" && !out.isReversed) s += 8;
+                return Math.max(30, Math.min(98, s));
+            };
+            const scoreA = calcPathScore(procA, outA);
+            const scoreB = calcPathScore(procB, outB);
+            const winnerText = scoreA > scoreB
+                ? `綜合過程順暢度與最終結果能量，【方案 A（推薦指數 ${scoreA}%）】的整體顯化動能略勝一籌。`
+                : scoreB > scoreA
+                    ? `綜合過程順暢度與最終結果能量，【方案 B（推薦指數 ${scoreB}%）】的整體顯化動能略勝一籌。`
+                    : `兩條道路的能量指數旗鼓相當（皆為 ${scoreA}%），最終取決於你更重視過程體驗或長期穩定。`;
+
+            const summary = `站在【${core.card.name}(${core.isReversed ? "逆" : "正"})】的決策立足點上：選擇 A 將經歷【${procA.card.name}】並走向【${outA.card.name}】（能量指數 ${scoreA}%）；選擇 B 則會經歷【${procB.card.name}】並走向【${outB.card.name}】（能量指數 ${scoreB}%）。${winnerText}`;
+
+            return {
+                title: "二選一決策量化對比與結果推演",
+                html: `
+                    <p class="text-sm sm:text-base text-gold-light/95 leading-relaxed mb-4">${summary}</p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
+                        <div class="bg-cosmic-800/90 border ${scoreA >= scoreB ? "border-gold" : "border-gold/30"} rounded-2xl p-4">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="font-bold text-gold text-base">方案 A 能量評估</span>
+                                <span class="bg-gold/20 text-gold font-bold px-2.5 py-0.5 rounded-full">順遂指數 ${scoreA}%</span>
+                            </div>
+                            <p class="text-gold-light/85 mb-1">• 過程：【${procA.card.name}（${procA.isReversed ? "逆" : "正"}）】${procA.isReversed ? procA.card.reversedKw : procA.card.uprightKw}</p>
+                            <p class="text-gold-light/85">• 結果：【${outA.card.name}（${outA.isReversed ? "逆" : "正"}）】${outA.isReversed ? outA.card.reversedKw : outA.card.uprightKw}</p>
+                        </div>
+                        <div class="bg-cosmic-800/90 border ${scoreB > scoreA ? "border-gold" : "border-gold/30"} rounded-2xl p-4">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="font-bold text-gold text-base">方案 B 能量評估</span>
+                                <span class="bg-gold/20 text-gold font-bold px-2.5 py-0.5 rounded-full">順遂指數 ${scoreB}%</span>
+                            </div>
+                            <p class="text-gold-light/85 mb-1">• 過程：【${procB.card.name}（${procB.isReversed ? "逆" : "正"}）】${procB.isReversed ? procB.card.reversedKw : procB.card.uprightKw}</p>
+                            <p class="text-gold-light/85">• 結果：【${outB.card.name}（${outB.isReversed ? "逆" : "正"}）】${outB.isReversed ? outB.card.reversedKw : outB.card.uprightKw}</p>
+                        </div>
+                    </div>
+                `,
+                textSummary: summary
+            };
+        }
+
+        function buildExecutiveDomainAndActions(drawnCards, elemCounts) {
+            const reversedCount = drawnCards.filter(d => d.isReversed).length;
+            const fastCount = drawnCards.filter(d => d.card.elementKey === "FIRE" || d.card.elementKey === "AIR").length;
+
+            const loveSummary = drawnCards.map(d => `【${d.card.name}】${d.card.love}`).join("；");
+            const careerSummary = drawnCards.map(d => `【${d.card.name}】${d.card.career}`).join("；");
+            const timingOutlook = fastCount >= Math.ceil(drawnCards.length / 2)
+                ? "整體牌陣火與風元素動能充沛，事件發展節奏較為明快（約數週至一季內可見關鍵變化），宜主動把握時機。"
+                : "整體牌陣偏向水與土元素的沉澱累積，發展節奏較為漸進穩健（約一至三個月逐步發酵），切忌急躁催促。";
+
+            const dos = [
+                `聚焦核心優勢：善用牌陣中最具正向動能的【${(drawnCards.find(d => !d.isReversed) || drawnCards[0]).card.name}】特質，主動採取具體小步驟推進。`,
+                elemCounts.AIR > 0 || elemCounts.EARTH > 0
+                    ? "建立客觀紀錄與行動清單：將抽象擔憂轉化為可執行的階段性檢核點，定期複盤調整。"
+                    : "傾聽內在直覺並真誠溝通：在關鍵對話中坦率表達真實需求，避免過度猜測。",
+                "保留每日 15 分鐘靜心校準時間：讓意識從外界雜訊抽離，維持穩定的能量頻率。"
+            ];
+
+            const donts = [
+                reversedCount > 0
+                    ? `避免放大逆位焦慮：針對出現逆位的【${drawnCards.filter(d => d.isReversed).map(d => d.card.name).join("、")}】，切忌在情緒波動或資訊未明時做出衝動決定。`
+                    : "切忌過度樂觀而忽略細節：即使牌面順遂，在合約、承諾與時間安排上仍需仔細確認。",
+                "不要過度比較或依賴外界單一意見：每個人生命藍圖不同，以自身核心價值為最終準繩。",
+                "避免同時分散精力於過多無關支線：集中資源在最關鍵的突破口上。"
+            ];
+
+            return { loveSummary, careerSummary, timingOutlook, dos, donts };
+        }
+
+        function renderComprehensiveReading() {
+            const spread = getCurrentSpread();
+            const profile = currentState.userProfile;
+            const dashboard = document.getElementById("energyStatsDashboard");
+            const cardsContainer = document.getElementById("detailedCardsAnalysis");
+            const synthesisBox = document.getElementById("overallSynthesisBox");
+
+            document.getElementById("reportMainHeading").innerHTML = `<span>📜</span> 獻給「${profile.name}」的塔羅星辰深度解讀報告`;
+            document.getElementById("reportQuerentSubline").textContent = profile.isCalibrated && profile.zodiac
+                ? `求問者檔案：${profile.name} ｜ ${profile.zodiac.icon} ${profile.zodiac.name} ｜ 生命靈數 ${profile.lifePath.number}（${profile.lifePath.title}） ｜ 居住地：${profile.location}`
+                : `求問者檔案：${profile.name} ｜ 占卜問題：${currentState.question}`;
+
+            const total = currentState.drawnCards.length;
+            const majorCount = currentState.drawnCards.filter(d => d.card.arcana === "MAJOR").length;
+            const minorCount = total - majorCount;
+            const uprightCount = currentState.drawnCards.filter(d => !d.isReversed).length;
+            const reversedCount = total - uprightCount;
+
+            const elemCounts = { FIRE: 0, WATER: 0, AIR: 0, EARTH: 0 };
+            currentState.drawnCards.forEach(d => {
+                elemCounts[d.card.elementKey] = (elemCounts[d.card.elementKey] || 0) + 1;
+            });
+
+            // 1. 渲染能量統計儀表板
+            dashboard.innerHTML = `
+                <div class="bg-cosmic-900/85 border border-gold/30 rounded-2xl p-4">
+                    <div class="text-xs text-gold/80 font-bold mb-2">✦ 大小阿爾克那能量比例</div>
+                    <div class="flex items-baseline justify-between mb-1.5">
+                        <span class="text-sm font-bold text-gold-light">大秘儀 ${majorCount} 張 ／ 小秘儀 ${minorCount} 張</span>
+                        <span class="text-xs text-gold">${Math.round((majorCount / total) * 100)}% 宿命課題</span>
+                    </div>
+                    <div class="w-full h-2 bg-cosmic-800 rounded-full overflow-hidden flex">
+                        <div class="bg-gold h-full" style="width: ${(majorCount / total) * 100}%"></div>
+                        <div class="bg-purple-500 h-full" style="width: ${(minorCount / total) * 100}%"></div>
+                    </div>
+                </div>
+
+                <div class="bg-cosmic-900/85 border border-gold/30 rounded-2xl p-4">
+                    <div class="text-xs text-gold/80 font-bold mb-2">✦ 火水風土四元素分佈</div>
+                    <div class="grid grid-cols-4 gap-1.5 text-center text-xs">
+                        <div class="bg-amber-950/60 border border-amber-500/30 rounded-lg py-1.5">
+                            <div class="text-amber-300 font-bold">火 ${elemCounts.FIRE}</div>
+                            <div class="text-[10px] text-gold-light/60">行動</div>
+                        </div>
+                        <div class="bg-cyan-950/60 border border-cyan-500/30 rounded-lg py-1.5">
+                            <div class="text-cyan-300 font-bold">水 ${elemCounts.WATER}</div>
+                            <div class="text-[10px] text-gold-light/60">情感</div>
+                        </div>
+                        <div class="bg-purple-950/60 border border-purple-500/30 rounded-lg py-1.5">
+                            <div class="text-purple-300 font-bold">風 ${elemCounts.AIR}</div>
+                            <div class="text-[10px] text-gold-light/60">思維</div>
+                        </div>
+                        <div class="bg-emerald-950/60 border border-emerald-500/30 rounded-lg py-1.5">
+                            <div class="text-emerald-300 font-bold">土 ${elemCounts.EARTH}</div>
+                            <div class="text-[10px] text-gold-light/60">現實</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-cosmic-900/85 border border-gold/30 rounded-2xl p-4">
+                    <div class="text-xs text-gold/80 font-bold mb-2">✦ 正逆位能量流向</div>
+                    <div class="flex items-baseline justify-between mb-1.5">
+                        <span class="text-sm font-bold text-emerald-300">正位 ${uprightCount} 張</span>
+                        <span class="text-sm font-bold text-rose-300">逆位 ${reversedCount} 張</span>
+                    </div>
+                    <div class="w-full h-2 bg-cosmic-800 rounded-full overflow-hidden flex">
+                        <div class="bg-emerald-400 h-full" style="width: ${(uprightCount / total) * 100}%"></div>
+                        <div class="bg-rose-400 h-full" style="width: ${(reversedCount / total) * 100}%"></div>
+                    </div>
+                </div>
+            `;
+
+            // 2. 執行深度綜合分析引擎
+            const querentResonance = buildQuerentPersonalResonance(profile, elemCounts);
+            const spreadSynthesis = buildSpreadSpecificSynthesis(spread, currentState.drawnCards);
+            const fiveDims = computeFiveDimensions(currentState.drawnCards);
+            const elemDiag = analyzeElementalDynamics(elemCounts, total);
+            const numInsights = analyzeNumerologyAndPatterns(currentState.drawnCards);
+            const execDomain = buildExecutiveDomainAndActions(currentState.drawnCards, elemCounts);
+
+            currentState.lastSynthesisReport = {
+                querentResonance,
+                spreadSynthesis,
+                fiveDims,
+                elemDiag,
+                numInsights,
+                execDomain
+            };
+
+            synthesisBox.innerHTML = `
+                <!-- 區塊 0：求問者個人命理與居住地共振校準 -->
+                ${querentResonance.html}
+
+                <!-- 區塊 A：牌陣專屬結構化綜合推演 -->
+                <div class="bg-cosmic-900/90 border border-gold/45 rounded-2xl p-5 sm:p-7 shadow-xl">
+                    <div class="text-xs font-cinzel text-gold tracking-widest uppercase mb-1">Spread Structural Synthesis</div>
+                    <h3 class="text-lg sm:text-xl font-bold text-gold-light mb-3 flex items-center gap-2">
+                        <span>🌌</span> ${spreadSynthesis.title}
+                    </h3>
+                    ${spreadSynthesis.html}
+                </div>
+
+                <!-- 區塊 B：五維度量化能量條與四元素診斷 -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="bg-cosmic-900/90 border border-gold/35 rounded-2xl p-5 sm:p-6">
+                        <h3 class="text-base sm:text-lg font-bold text-gold-light mb-4 flex items-center gap-2">
+                            <span>📊</span> 五維度量化能量指標
+                        </h3>
+                        <div class="space-y-3.5">
+                            ${fiveDims.map(dim => `
+                                <div>
+                                    <div class="flex justify-between text-xs mb-1">
+                                        <span class="text-gold-light/90 font-medium">${dim.label}</span>
+                                        <span class="text-gold font-bold">${dim.score}%</span>
+                                    </div>
+                                    <div class="w-full h-2.5 bg-cosmic-800 rounded-full overflow-hidden">
+                                        <div class="h-full rounded-full bg-gradient-to-r ${dim.color}" style="width: ${dim.score}%"></div>
+                                    </div>
+                                </div>
+                            `).join("")}
+                        </div>
+                    </div>
+
+                    <div class="bg-cosmic-900/90 border border-gold/35 rounded-2xl p-5 sm:p-6 flex flex-col justify-between space-y-4">
+                        <div>
+                            <h3 class="text-base sm:text-lg font-bold text-gold-light mb-2.5 flex items-center gap-2">
+                                <span>🧭</span> 四元素生剋與數字學共時診斷
+                            </h3>
+                            <p class="text-xs sm:text-sm text-gold-light/90 leading-relaxed mb-2">• ${elemDiag.dominantText}</p>
+                            <p class="text-xs sm:text-sm text-gold-light/85 leading-relaxed mb-3">• ${elemDiag.missingText}</p>
+                            <div class="border-t border-gold/20 pt-2.5 space-y-1.5">
+                                ${numInsights.map(n => `<p class="text-xs text-gold/90">✦ ${n}</p>`).join("")}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 區塊 C：三大領域總評與行動清單 (Do's & Don'ts) -->
+                <div class="bg-cosmic-900/90 border border-gold/35 rounded-2xl p-5 sm:p-7 space-y-5">
+                    <h3 class="text-lg font-bold text-gold-light flex items-center gap-2">
+                        <span>🎯</span> 三大領域總評與行動建議清單
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs sm:text-sm">
+                        <div class="bg-cosmic-800/80 border border-gold/20 rounded-xl p-4">
+                            <div class="font-bold text-rose-300 mb-1.5">💞 感情與人際動態</div>
+                            <p class="text-gold-light/85 leading-relaxed">${execDomain.loveSummary}</p>
+                        </div>
+                        <div class="bg-cosmic-800/80 border border-gold/20 rounded-xl p-4">
+                            <div class="font-bold text-amber-300 mb-1.5">💼 事業與決策評估</div>
+                            <p class="text-gold-light/85 leading-relaxed">${execDomain.careerSummary}</p>
+                        </div>
+                        <div class="bg-cosmic-800/80 border border-gold/20 rounded-xl p-4">
+                            <div class="font-bold text-cyan-300 mb-1.5">⏳ 時間軸與發展節奏</div>
+                            <p class="text-gold-light/85 leading-relaxed">${execDomain.timingOutlook}</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+                        <div class="bg-emerald-950/35 border border-emerald-500/35 rounded-xl p-4">
+                            <div class="font-bold text-emerald-300 text-sm mb-2">✅ 建議立即執行的 3 項行動 (Do's)</div>
+                            <ul class="space-y-1.5 text-xs sm:text-sm text-gold-light/90">
+                                ${execDomain.dos.map((item, i) => `<li>${i + 1}. ${item}</li>`).join("")}
+                            </ul>
+                        </div>
+                        <div class="bg-rose-950/35 border border-rose-500/35 rounded-xl p-4">
+                            <div class="font-bold text-rose-300 text-sm mb-2">⚠️ 建議避開的 3 項盲點 (Don'ts)</div>
+                            <ul class="space-y-1.5 text-xs sm:text-sm text-gold-light/90">
+                                ${execDomain.donts.map((item, i) => `<li>${i + 1}. ${item}</li>`).join("")}
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            // 3. 渲染單張牌卡逐一深度解析
+            cardsContainer.innerHTML = currentState.drawnCards.map((drawn, idx) => {
+                const pos = spread.positions[idx];
+                const { card, isReversed } = drawn;
+                const theme = getSuitColorTheme(card.elementKey);
+
+                return `
+                    <div class="bg-cosmic-900/90 border ${theme.border} rounded-2xl p-5 sm:p-6 shadow-lg">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-gold/20 pb-4 mb-4">
+                            <div class="flex items-center gap-3.5">
+                                <div class="w-14 h-14 rounded-2xl bg-cosmic-800 border border-gold/45 flex items-center justify-center text-3xl flex-shrink-0 ${isReversed ? "rotate-180" : ""}">
+                                    ${card.icon}
+                                </div>
+                                <div>
+                                    <div class="text-xs text-gold font-bold">位置 ${idx + 1}：${pos.title}（${pos.hint}）</div>
+                                    <div class="flex flex-wrap items-center gap-2 mt-0.5">
+                                        <h4 class="text-lg sm:text-xl font-bold text-gold-light">${card.num} · ${card.name}</h4>
+                                        <span class="text-xs font-cinzel text-gold/70">${card.en}</span>
+                                        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold border ${
+                                            isReversed ? "bg-rose-950 text-rose-200 border-rose-400/50" : "bg-emerald-950 text-emerald-200 border-emerald-400/50"
+                                        }">
+                                            ${isReversed ? "逆位 Reversed" : "正位 Upright"}
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                            <span class="self-start sm:self-center text-xs px-3 py-1 rounded-full border ${theme.badge}">${card.suitName} · ${card.element}</span>
+                        </div>
+
+                        <div class="space-y-3 text-xs sm:text-sm leading-relaxed">
+                            <div class="bg-cosmic-800/75 rounded-xl p-3.5 border border-gold/15">
+                                <span class="text-gold font-bold">🔑 核心關鍵字：</span>
+                                <span class="text-gold-light font-medium">${isReversed ? card.reversedKw : card.uprightKw}</span>
+                            </div>
+                            <p class="text-gold-light/95">
+                                <strong class="text-gold">📖 ${isReversed ? "逆位深度牌義" : "正位深度牌義"}：</strong>
+                                ${isReversed ? card.reversedDesc : card.uprightDesc}
+                            </p>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 pt-1">
+                                <div class="bg-cosmic-800/60 rounded-xl p-3 border border-white/5">
+                                    <div class="text-rose-300 font-bold text-xs mb-1">💞 感情與人際</div>
+                                    <p class="text-xs text-gold-light/80">${card.love}</p>
+                                </div>
+                                <div class="bg-cosmic-800/60 rounded-xl p-3 border border-white/5">
+                                    <div class="text-amber-300 font-bold text-xs mb-1">💼 事業與決策</div>
+                                    <p class="text-xs text-gold-light/80">${card.career}</p>
+                                </div>
+                                <div class="bg-cosmic-800/60 rounded-xl p-3 border border-white/5">
+                                    <div class="text-cyan-300 font-bold text-xs mb-1">⏳ 時機與節奏</div>
+                                    <p class="text-xs text-gold-light/80">${card.timing}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        function copyReadingSummary() {
+            const spread = getCurrentSpread();
+            const modeObj = getCurrentDeckModeObj();
+            const p = currentState.userProfile;
+            const nowStr = new Date().toLocaleDateString("zh-TW", { year: "numeric", month: "2-digit", day: "2-digit" });
+
+            const querentHeaderLine = p.isCalibrated && p.zodiac
+                ? `【求問者資料】：${p.name}（生辰：${p.dob} ｜ ${p.zodiac.name}・${p.zodiac.elementName} ｜ 生命靈數 ${p.lifePath.number}「${p.lifePath.title}」 ｜ 居住地：${p.location}）`
+                : `【求問者資料】：${p.name}`;
+
+            let summaryLines = [
+                `✦ 星辰秘境．78張偉特塔羅深度占卜報告 (${nowStr}) ✦`,
+                querentHeaderLine,
+                `【占卜問題】：${currentState.question}`,
+                `【使用牌陣】：${spread.name} (${modeObj.badge})`,
+                `========================================`,
+                `【一、各位置抽牌解析】`
+            ];
+
+            currentState.drawnCards.forEach((drawn, idx) => {
+                const pos = spread.positions[idx];
+                const { card, isReversed } = drawn;
+                summaryLines.push(
+                    `${idx + 1}. [${pos.title}] ${card.name} (${card.en}) - ${isReversed ? "逆位" : "正位"}`,
+                    `   關鍵字：${isReversed ? card.reversedKw : card.uprightKw}`,
+                    `   牌義解析：${isReversed ? card.reversedDesc : card.uprightDesc}`
+                );
+            });
+
+            if (currentState.lastSynthesisReport) {
+                const { querentResonance, spreadSynthesis, fiveDims, elemDiag, numInsights, execDomain } = currentState.lastSynthesisReport;
+                summaryLines.push(
+                    `========================================`,
+                    querentResonance.textSummary,
+                    ``,
+                    `【二、牌陣專屬連動總論】`,
+                    spreadSynthesis.textSummary,
+                    ``,
+                    `【三、五維度能量指標與元素診斷】`,
+                    fiveDims.map(d => `   • ${d.label}：${d.score}%`).join("\n"),
+                    `   • ${elemDiag.dominantText}`,
+                    `   • ${elemDiag.missingText}`,
+                    numInsights.map(n => `   • ${n}`).join("\n"),
+                    ``,
+                    `【四、三大領域總評與行動清單】`,
+                    `   • 感情動態：${execDomain.loveSummary}`,
+                    `   • 事業決策：${execDomain.careerSummary}`,
+                    `   • 時間節奏：${execDomain.timingOutlook}`,
+                    `   [Do's 建議行動]`,
+                    execDomain.dos.map((d, i) => `   ${i + 1}. ${d}`).join("\n"),
+                    `   [Don'ts 避坑提醒]`,
+                    execDomain.donts.map((d, i) => `   ${i + 1}. ${d}`).join("\n")
+                );
+            }
+
+            const fullText = summaryLines.join("\n");
+            const textarea = document.createElement("textarea");
+            textarea.value = fullText;
+            textarea.style.position = "fixed";
+            textarea.style.opacity = "0";
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand("copy");
+                showToast("完整個人星盤與 78 張塔羅占卜報告已複製到剪貼簿！", "📋");
+            } catch (err) {
+                showToast("複製失敗，請手動選取報告文字複製", "⚠️");
+            }
+            document.body.removeChild(textarea);
+        }
+
+        function resetDivination() {
+            if (currentState.shuffleTimer) {
+                clearTimeout(currentState.shuffleTimer);
+                currentState.shuffleTimer = null;
+            }
+            currentState.drawnCards = [];
+            currentState.shuffledDeck = [];
+
+            document.getElementById("stepReading").classList.add("hidden");
+            document.getElementById("stepReading").classList.remove("flex");
+            document.getElementById("stepShuffling").classList.add("hidden");
+            document.getElementById("stepShuffling").classList.remove("flex");
+
+            updateQuerentProfileBanner();
+            document.getElementById("stepSetup").classList.remove("hidden");
+            window.scrollTo({ top: 0, behavior: "smooth" });
+            showToast(`已重置牌桌，${currentState.userProfile.name} 您可以開始新的占卜`, "✨");
+        }
+
+        /**
+         * ============================================================================
+         * 9. 78 張全牌義圖鑑檢索彈窗控制
+         * ============================================================================
+         */
+        const GALLERY_CATEGORIES = [
+            { id: "ALL", label: "全部 78 張" },
+            { id: "MAJOR", label: "大阿爾克那 (22)" },
+            { id: "WANDS", label: "權杖牌組 (14)" },
+            { id: "CUPS", label: "聖杯牌組 (14)" },
+            { id: "SWORDS", label: "寶劍牌組 (14)" },
+            { id: "PENTACLES", label: "錢幣牌組 (14)" }
+        ];
+
+        function openEncyclopediaModal() {
+            const modal = document.getElementById("encyclopediaModal");
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+            renderArcanaGallery();
+        }
+
+        function closeEncyclopediaModal() {
+            const modal = document.getElementById("encyclopediaModal");
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+        }
+
+        function setGalleryCategory(catId) {
+            currentState.galleryCategory = catId;
+            renderArcanaGallery();
+        }
+
+        function renderArcanaGallery() {
+            const tabsContainer = document.getElementById("galleryCategoryTabs");
+            tabsContainer.innerHTML = GALLERY_CATEGORIES.map(cat => {
+                const active = cat.id === currentState.galleryCategory;
+                return `
+                    <button
+                        type="button"
+                        onclick="setGalleryCategory('${cat.id}')"
+                        class="text-xs px-3 py-1.5 rounded-full border transition ${
+                            active
+                                ? "bg-gold text-cosmic-900 border-gold font-bold"
+                                : "bg-cosmic-800 text-gold-light/80 border-gold/25 hover:border-gold/60"
+                        }"
+                    >
+                        ${cat.label}
+                    </button>
+                `;
+            }).join("");
+
+            const keyword = (document.getElementById("gallerySearchInput").value || "").trim().toLowerCase();
+            const filtered = FULL_78_TAROT_DECK.filter(card => {
+                if (currentState.galleryCategory === "MAJOR" && card.arcana !== "MAJOR") return false;
+                if (["WANDS", "CUPS", "SWORDS", "PENTACLES"].includes(currentState.galleryCategory) && card.suitKey !== currentState.galleryCategory) return false;
+
+                if (!keyword) return true;
+                const hay = `${card.name} ${card.en} ${card.suitName} ${card.uprightKw} ${card.reversedKw} ${card.uprightDesc} ${card.reversedDesc}`.toLowerCase();
+                return hay.includes(keyword);
+            });
+
+            const grid = document.getElementById("arcanaGalleryGrid");
+            if (filtered.length === 0) {
+                grid.innerHTML = `<div class="col-span-full text-center py-12 text-gold-light/60 text-sm">找不到符合「${keyword}」的塔羅牌卡，請嘗試其他關鍵字。</div>`;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(card => {
+                const theme = getSuitColorTheme(card.elementKey);
+                return `
+                    <div class="bg-cosmic-800/80 border ${theme.border} rounded-2xl p-4 flex flex-col justify-between space-y-2.5">
+                        <div class="flex items-center justify-between gap-2 border-b border-gold/15 pb-2.5">
+                            <div class="flex items-center gap-2.5">
+                                <span class="text-2xl">${card.icon}</span>
+                                <div>
+                                    <div class="font-bold text-gold-light text-sm sm:text-base">${card.num} · ${card.name}</div>
+                                    <div class="text-[11px] font-cinzel text-gold/65">${card.en}</div>
+                                </div>
+                            </div>
+                            <span class="text-[11px] px-2.5 py-0.5 rounded-full border ${theme.badge}">${card.suitName}</span>
+                        </div>
+                        <div class="text-xs space-y-1.5 leading-relaxed">
+                            <p class="text-emerald-200/95"><strong class="text-emerald-400">【正位】</strong>${card.uprightKw} — <span class="text-gold-light/80">${card.uprightDesc}</span></p>
+                            <p class="text-rose-200/95"><strong class="text-rose-400">【逆位】</strong>${card.reversedKw} — <span class="text-gold-light/80">${card.reversedDesc}</span></p>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
+    </script>
+</body>
+</html>
