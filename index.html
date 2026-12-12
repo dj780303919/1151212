@@ -534,7 +534,7 @@
   }
 
   .tarot-slot {
-    width: 164px;
+    width: 172px;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -566,8 +566,8 @@
   }
 
   .flip-card {
-    width: 154px;
-    height: 256px;
+    width: 162px;
+    height: 288px;
     perspective: 1100px;
     cursor: pointer;
   }
@@ -632,16 +632,16 @@
     background: rgba(15, 23, 42, 0.25);
   }
 
-  /* 經典白邊偉特塔羅牌面（黑底白字序號圓標 + 羅馬數字 + 英文牌名框） */
+  /* 正統 1909 Rider–Waite Tarot 經典白邊牌面 + 黑底白字序號圓標 */
   .flip-front {
     transform: rotateY(180deg);
     background: #ffffff;
-    border: 4px solid #ffffff;
+    border: 5px solid #ffffff;
     outline: 1px solid #cbd5e1;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    padding: 5px;
+    padding: 0;
     color: #0f172a;
   }
 
@@ -649,30 +649,27 @@
     position: absolute;
     top: 8px;
     left: 8px;
-    width: 24px;
-    height: 24px;
+    width: 25px;
+    height: 25px;
     border-radius: 50%;
     background: #111827;
     color: #ffffff;
-    font-size: 0.78rem;
+    font-size: 0.8rem;
     font-weight: 800;
     display: flex;
     align-items: center;
     justify-content: center;
-    z-index: 5;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.35);
+    z-index: 6;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.45);
     font-family: sans-serif;
   }
 
   .card-art-box {
     flex: 1;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: space-between;
-    border: 1.5px solid #1e293b;
-    background: linear-gradient(180deg, #e2e8f0 0%, #fef3c7 100%);
-    padding: 4px 4px 2px;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #f8f5ec;
     transition: transform 0.4s ease;
     position: relative;
   }
@@ -680,35 +677,21 @@
     transform: rotate(180deg);
   }
 
-  .card-numeral {
-    font-size: 0.74rem;
-    color: #0f172a;
-    letter-spacing: 1px;
-    font-weight: 800;
-    font-family: "Times New Roman", Georgia, serif;
-  }
-
   .card-title-banner {
     width: 100%;
-    background: #ffffff;
-    border: 1.5px solid #1e293b;
-    border-top: none;
+    background: rgba(255, 255, 255, 0.96);
+    border-top: 1px solid #e2e8f0;
     text-align: center;
-    padding: 3px 2px 2px;
-  }
-  .card-en-name {
-    font-size: 0.68rem;
-    font-weight: 800;
-    color: #0f172a;
-    letter-spacing: 0.4px;
-    text-transform: uppercase;
-    font-family: "Times New Roman", Georgia, serif;
-    line-height: 1.15;
+    padding: 3px 4px 2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
   }
   .card-cn-name {
-    font-size: 0.82rem;
-    font-weight: 700;
-    color: #1e293b;
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: #0f172a;
     line-height: 1.2;
   }
   .orientation-badge {
@@ -1118,6 +1101,274 @@
     opacity: 1;
     transform: translateY(0);
   }
+
+  /* ================= 手機版深度觸控與版面自適應優化 (Mobile-First UX) ================= */
+  html, body {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+
+  /* 手機滑動選牌即時預覽提示膠囊 */
+  .fan-scrub-indicator {
+    display: none;
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #111827;
+    color: #fde047;
+    border: 1.5px solid #facc15;
+    padding: 3px 14px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    z-index: 260;
+    white-space: nowrap;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.35);
+    pointer-events: none;
+  }
+  .fan-scrub-indicator.active {
+    display: block;
+  }
+
+  .fan-card-item.touch-active {
+    transform: var(--hover-transform) !important;
+    box-shadow: 0 12px 24px rgba(19, 56, 156, 0.55), 0 0 0 2.5px #facc15;
+    z-index: 210 !important;
+  }
+
+  @media (max-width: 640px) {
+    .app-container {
+      padding: 12px 10px 64px;
+    }
+
+    header {
+      padding: 10px 8px 16px;
+      margin-bottom: 14px;
+    }
+    .brand-badge {
+      font-size: 0.72rem;
+      padding: 3px 10px;
+      letter-spacing: 1px;
+      margin-bottom: 6px;
+    }
+    h1 {
+      font-size: 1.55rem;
+      letter-spacing: 1.5px;
+    }
+    .subtitle {
+      font-size: 0.84rem;
+      line-height: 1.45;
+      margin-bottom: 10px;
+    }
+    .top-toolbar {
+      gap: 6px;
+    }
+    .top-toolbar .btn-sm {
+      padding: 6px 10px;
+      font-size: 0.78rem;
+    }
+
+    .panel {
+      padding: 15px 12px;
+      border-radius: 14px;
+      margin-bottom: 14px;
+    }
+    .panel-title {
+      font-size: 1.05rem;
+      margin-bottom: 10px;
+    }
+
+    /* 防止 iOS / Android 點擊輸入框自動放大畫面 (必須 >= 16px) */
+    .chat-input,
+    .question-textarea {
+      font-size: 16px !important;
+      padding: 10px 12px;
+    }
+
+    /* 對話視窗在手機螢幕內一屏掌握 */
+    .chat-header-info {
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+    }
+    .guide-avatar {
+      width: 38px;
+      height: 38px;
+      font-size: 1.15rem;
+    }
+    .step-dots {
+      gap: 4px;
+      width: 100%;
+      justify-content: space-between;
+    }
+    .step-dot {
+      padding: 2px 6px;
+      font-size: 0.7rem;
+      flex: 1;
+      text-align: center;
+    }
+    .chat-messages {
+      min-height: 210px;
+      max-height: 44dvh;
+      gap: 10px;
+      padding: 6px 2px;
+    }
+    .msg-row {
+      max-width: 92%;
+    }
+    .msg-bubble {
+      padding: 10px 13px;
+      font-size: 0.9rem;
+    }
+    .quick-chips {
+      gap: 6px;
+      margin-top: 8px;
+      max-height: 108px;
+      overflow-y: auto;
+    }
+    .chip {
+      font-size: 0.78rem;
+      padding: 5px 10px;
+    }
+    .chat-input-area {
+      margin-top: 10px;
+      padding-top: 10px;
+      gap: 7px;
+    }
+    .chat-input-area .btn-gold {
+      padding: 10px 14px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* 求問者名片條手機緊湊排列 */
+    .seeker-bar {
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      gap: 8px;
+    }
+    .seeker-tag {
+      font-size: 0.76rem;
+      padding: 3px 9px;
+    }
+
+    /* 抽牌儀式桌面：手機端上方牌位與下方弧形扇面同屏不擁擠 */
+    .ritual-status {
+      padding: 10px;
+      margin-bottom: 12px;
+    }
+    #drawInstructionText {
+      font-size: 0.92rem !important;
+    }
+
+    .tabletop-board {
+      padding: 14px 8px 18px;
+      border-radius: 14px;
+      border-width: 3px;
+    }
+
+    .slots-grid {
+      gap: 8px;
+      min-height: 196px;
+      margin: 2px 0 10px;
+    }
+
+    /* 手機版依張數自動調整卡片大小，讓 3~5 張牌並排清晰不超寬 */
+    .tarot-slot {
+      width: 104px;
+    }
+    .slots-grid.single-slot .tarot-slot {
+      width: 146px;
+    }
+    .slot-label {
+      font-size: 0.68rem;
+      padding: 2px 6px;
+      margin-bottom: 4px;
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .flip-card {
+      width: 98px;
+      height: 172px;
+    }
+    .slots-grid.single-slot .flip-card {
+      width: 140px;
+      height: 246px;
+    }
+    .card-number-badge {
+      top: 5px;
+      left: 5px;
+      width: 20px;
+      height: 20px;
+      font-size: 0.7rem;
+    }
+    .card-title-banner {
+      padding: 2px 2px;
+      gap: 3px;
+    }
+    .card-cn-name {
+      font-size: 0.7rem;
+    }
+    .orientation-badge {
+      font-size: 0.6rem;
+      padding: 0 5px;
+    }
+
+    /* 手機版弧形扇面牌堆：支援手指左右滑動感應選牌 */
+    .deck-fan-stage {
+      height: 162px;
+      margin: 4px auto 2px;
+      touch-action: none; /* 允許手指在扇形牌堆上平滑滑動挑牌而不觸發頁面捲動 */
+    }
+    .fan-card-item {
+      width: 68px;
+      height: 116px;
+      border-width: 2px;
+      border-radius: 6px;
+    }
+    .oracle-bot-icon {
+      font-size: 1.45rem;
+    }
+    .oracle-bot-text {
+      font-size: 0.82rem;
+    }
+
+    /* 解牌報告手機排版優化 */
+    .instant-reply-hero {
+      padding: 16px 14px;
+      margin-bottom: 16px;
+    }
+    .reply-hero-top {
+      gap: 10px;
+      margin-bottom: 10px;
+      padding-bottom: 10px;
+    }
+    .reply-content {
+      font-size: 0.93rem;
+      line-height: 1.7;
+    }
+    .reading-detail-card {
+      padding: 14px 12px;
+    }
+    .reading-detail-header img {
+      width: 72px !important;
+      height: 122px !important;
+    }
+    .modal-backdrop {
+      padding: 10px;
+    }
+    .modal-box {
+      padding: 16px 12px;
+      margin: 8px auto;
+    }
+    .catalog-grid {
+      grid-template-columns: 1fr;
+      max-height: 68dvh;
+    }
+  }
+
 </style>
 </head>
 <body>
@@ -1272,8 +1523,10 @@
           <!-- 上方：已抽牌位展示區 -->
           <div id="slotsContainer" class="slots-grid"></div>
 
-          <!-- 中下方：星夜藍白邊弧形扇面攤牌區 -->
-          <div id="deckFanContainer" class="deck-fan-stage"></div>
+          <!-- 中下方：星夜藍白邊弧形扇面攤牌區（支援手機手指左右滑動感應） -->
+          <div id="deckFanContainer" class="deck-fan-stage">
+            <div id="fanScrubIndicator" class="fan-scrub-indicator">第 1 張</div>
+          </div>
 
           <!-- 底部：機器人判讀狀態列 -->
           <div class="oracle-bot-footer">
@@ -1639,269 +1892,87 @@ function buildFull78Deck() {
 const FULL_DECK = buildFull78Deck();
 
 // ============================================================================
-// 1.5 經典偉特塔羅 (Rider-Waite-Smith) 向量圖示繪製引擎
+// 1.5 正統 1909 偉特塔羅 (Rider–Waite–Smith Tarot) 牌面引擎
 // ============================================================================
-function renderTarotCardSVG(card) {
-  const gold = "#f3d58d";
-  const goldDark = "#b88932";
-  const cream = "#fffbeb";
-  const sky = "#1e1b4b";
-  const sun = "#fbbf24";
-  const crimson = "#e11d48";
-  const emerald = "#10b981";
-  const cyan = "#38bdf8";
-  const silver = "#e2e8f0";
+const RWS_MAJOR_FILES = [
+  "RWS_Tarot_00_Fool.jpg",
+  "RWS_Tarot_01_Magician.jpg",
+  "RWS_Tarot_02_High_Priestess.jpg",
+  "RWS_Tarot_03_Empress.jpg",
+  "RWS_Tarot_04_Emperor.jpg",
+  "RWS_Tarot_05_Hierophant.jpg",
+  "RWS_Tarot_06_Lovers.jpg",
+  "RWS_Tarot_07_Chariot.jpg",
+  "RWS_Tarot_08_Strength.jpg",
+  "RWS_Tarot_09_Hermit.jpg",
+  "RWS_Tarot_10_Wheel_of_Fortune.jpg",
+  "RWS_Tarot_11_Justice.jpg",
+  "RWS_Tarot_12_Hanged_Man.jpg",
+  "RWS_Tarot_13_Death.jpg",
+  "RWS_Tarot_14_Temperance.jpg",
+  "RWS_Tarot_15_Devil.jpg",
+  "RWS_Tarot_16_Tower.jpg",
+  "RWS_Tarot_17_Star.jpg",
+  "RWS_Tarot_18_Moon.jpg",
+  "RWS_Tarot_19_Sun.jpg",
+  "RWS_Tarot_20_Judgement.jpg",
+  "RWS_Tarot_21_World.jpg"
+];
 
-  // 22 張大阿爾克那經典偉特象徵圖騰
-  const majorScenes = {
-    0: `<!-- 0 愚者：懸崖、太陽、行囊、白玫瑰與小白狗 -->
-        <circle cx="72" cy="24" r="11" fill="${cream}" stroke="${gold}" stroke-width="1.5"/>
-        <path d="M18 96 L48 56 L66 72 L95 96 Z" fill="#312e81" stroke="${gold}" stroke-width="1.2"/>
-        <circle cx="52" cy="36" r="6" fill="${gold}"/>
-        <path d="M52 43 L52 66 M52 48 L38 40 M52 48 L66 54 M52 66 L44 82 M52 66 L60 80" stroke="${cream}" stroke-width="2.4" stroke-linecap="round"/>
-        <line x1="34" y1="30" x2="46" y2="56" stroke="${goldDark}" stroke-width="2"/>
-        <circle cx="33" cy="30" r="4" fill="${crimson}"/>
-        <path d="M68 84 Q73 78 78 84" stroke="${cream}" stroke-width="2" fill="none"/>`,
-    1: `<!-- I 魔術師：無限符號、一手指天一手指地、四元素聖物桌 -->
-        <path d="M48 16 C42 16 42 23 48 23 C54 23 60 16 66 16 C72 16 72 23 66 23 C60 23 54 16 48 16 Z" stroke="${gold}" stroke-width="1.8" fill="none"/>
-        <circle cx="57" cy="34" r="6" fill="${gold}"/>
-        <path d="M57 41 L57 65 M57 47 L72 30 M57 47 L42 62 M57 65 L49 82 M57 65 L65 82" stroke="${crimson}" stroke-width="2.5" stroke-linecap="round"/>
-        <line x1="72" y1="22" x2="72" y2="34" stroke="${cream}" stroke-width="2"/>
-        <rect x="24" y="82" width="66" height="6" rx="2" fill="${goldDark}" stroke="${gold}" stroke-width="1"/>
-        <circle cx="34" cy="78" r="2.5" fill="${gold}"/><line x1="48" y1="74" x2="48" y2="81" stroke="${cyan}" stroke-width="1.8"/><path d="M64 75 L68 75 L66 81 Z" fill="${sun}"/><line x1="80" y1="73" x2="80" y2="81" stroke="${silver}" stroke-width="1.8"/>`,
-    2: `<!-- II 女祭司：黑白雙柱(B/J)、新月冠冕、神秘帷幕與卷軸 -->
-        <rect x="22" y="20" width="12" height="72" fill="#0f172a" stroke="${gold}" stroke-width="1.3"/>
-        <rect x="80" y="20" width="12" height="72" fill="${cream}" stroke="${gold}" stroke-width="1.3"/>
-        <text x="28" y="34" fill="${cream}" font-size="8" text-anchor="middle" font-weight="bold">B</text>
-        <text x="86" y="34" fill="#0f172a" font-size="8" text-anchor="middle" font-weight="bold">J</text>
-        <path d="M51 22 A7 7 0 1 0 63 22 A5 5 0 1 1 51 22 Z" fill="${gold}"/>
-        <circle cx="57" cy="35" r="5.5" fill="${cream}"/>
-        <path d="M44 43 L70 43 L75 84 L39 84 Z" fill="#1d4ed8" stroke="${cyan}" stroke-width="1.2"/>
-        <rect x="49" y="56" width="16" height="8" rx="1.5" fill="${cream}" stroke="${gold}" stroke-width="1"/>
-        <path d="M47 88 Q57 82 67 88" stroke="${gold}" stroke-width="2" fill="none"/>`,
-    3: `<!-- III 皇后：十二星冠、金星盾牌、豐收麥穗 -->
-        <polygon points="44,24 50,16 57,23 64,16 70,24" fill="none" stroke="${gold}" stroke-width="1.6"/>
-        <circle cx="57" cy="33" r="6" fill="${gold}"/>
-        <path d="M41 42 Q57 38 73 42 L78 82 L36 82 Z" fill="#065f46" stroke="${emerald}" stroke-width="1.3"/>
-        <circle cx="74" cy="74" r="9" fill="${gold}" stroke="${cream}" stroke-width="1.2"/>
-        <circle cx="74" cy="71" r="3.2" fill="none" stroke="#1e1b4b" stroke-width="1.5"/>
-        <path d="M74 74 L74 80 M71 77 L77 77" stroke="#1e1b4b" stroke-width="1.5"/>
-        <path d="M26 88 L30 74 M32 88 L34 72 M38 88 L38 74" stroke="${sun}" stroke-width="1.8"/>`,
-    4: `<!-- IV 皇帝：石砌王座、牡羊頭雕、權杖與寶球 -->
-        <rect x="28" y="24" width="58" height="66" rx="4" fill="#451a03" stroke="${gold}" stroke-width="1.5"/>
-        <circle cx="31" cy="30" r="4" fill="${gold}"/><circle cx="83" cy="30" r="4" fill="${gold}"/>
-        <circle cx="57" cy="34" r="6" fill="${cream}"/>
-        <path d="M43 43 L71 43 L74 82 L40 82 Z" fill="#991b1b" stroke="${gold}" stroke-width="1.3"/>
-        <line x1="77" y1="36" x2="77" y2="78" stroke="${gold}" stroke-width="2.2"/>
-        <circle cx="77" cy="33" r="4" fill="none" stroke="${gold}" stroke-width="1.6"/>
-        <circle cx="37" cy="60" r="5" fill="${sun}" stroke="${cream}" stroke-width="1"/>`,
-    5: `<!-- V 教皇：三重冠、交叉鑰匙、祝福手勢與兩位信徒 -->
-        <path d="M49 24 L57 12 L65 24 Z" fill="${gold}" stroke="${cream}" stroke-width="1"/>
-        <circle cx="57" cy="32" r="5.5" fill="${cream}"/>
-        <path d="M43 40 L71 40 L74 74 L40 74 Z" fill="#b91c1c" stroke="${gold}" stroke-width="1.3"/>
-        <line x1="34" y1="28" x2="34" y2="72" stroke="${gold}" stroke-width="2"/>
-        <line x1="29" y1="34" x2="39" y2="34" stroke="${gold}" stroke-width="1.6"/>
-        <line x1="30" y1="40" x2="38" y2="40" stroke="${gold}" stroke-width="1.6"/>
-        <line x1="50" y1="78" x2="64" y2="90" stroke="${gold}" stroke-width="2"/>
-        <line x1="64" y1="78" x2="50" y2="90" stroke="${gold}" stroke-width="2"/>`,
-    6: `<!-- VI 戀人：大天使拉斐爾、太陽祝福、亞當與夏娃、生命之樹 -->
-        <circle cx="57" cy="18" r="8" fill="${sun}" stroke="${cream}" stroke-width="1.2"/>
-        <path d="M36 28 Q57 18 78 28" stroke="${crimson}" stroke-width="2.2" fill="none"/>
-        <circle cx="57" cy="30" r="4.5" fill="${cream}"/>
-        <circle cx="38" cy="58" r="5" fill="${gold}"/><path d="M38 64 L38 86" stroke="${gold}" stroke-width="2.4"/>
-        <circle cx="76" cy="58" r="5" fill="${cream}"/><path d="M76 64 L76 86" stroke="${cream}" stroke-width="2.4"/>
-        <path d="M51 92 L57 74 L63 92 Z" fill="#312e81" stroke="${gold}" stroke-width="1.2"/>`,
-    7: `<!-- VII 戰車：星空華蓋、雙獅身人面獸（黑白）與戰車鎧甲 -->
-        <rect x="28" y="16" width="58" height="12" rx="3" fill="#1e3a8a" stroke="${gold}" stroke-width="1.4"/>
-        <circle cx="57" cy="36" r="5.5" fill="${gold}"/>
-        <rect x="38" y="44" width="38" height="26" rx="3" fill="#334155" stroke="${gold}" stroke-width="1.5"/>
-        <rect x="26" y="72" width="24" height="18" rx="4" fill="#0f172a" stroke="${gold}" stroke-width="1.3"/>
-        <rect x="64" y="72" width="24" height="18" rx="4" fill="${cream}" stroke="${gold}" stroke-width="1.3"/>`,
-    8: `<!-- VIII 力量：頭頂無限符號的女子溫柔合上雄獅之口 -->
-        <path d="M46 16 C41 16 41 22 46 22 C51 22 56 16 61 16 C66 16 66 22 61 22 C56 22 51 16 46 16 Z" stroke="${gold}" stroke-width="1.6" fill="none"/>
-        <circle cx="48" cy="32" r="5.5" fill="${cream}"/>
-        <path d="M48 39 L46 78 L36 86" stroke="${cream}" stroke-width="2.4" fill="none"/>
-        <circle cx="68" cy="58" r="11" fill="#d97706" stroke="${sun}" stroke-width="1.5"/>
-        <path d="M52 48 L63 54 M52 55 L63 61" stroke="${cream}" stroke-width="2" stroke-linecap="round"/>
-        <path d="M62 69 L82 69 L84 86" stroke="#d97706" stroke-width="2.6" fill="none"/>`,
-    9: `<!-- IX 隱士：雪山之巔、長袍老者、手提六芒星明燈與長杖 -->
-        <path d="M22 94 L57 42 L92 94 Z" fill="#1e293b" stroke="#475569" stroke-width="1.2"/>
-        <circle cx="54" cy="30" r="5.5" fill="${silver}"/>
-        <path d="M44 37 L64 37 L68 86 L40 86 Z" fill="#334155" stroke="${silver}" stroke-width="1.3"/>
-        <line x1="40" y1="36" x2="36" y2="88" stroke="${gold}" stroke-width="2"/>
-        <line x1="64" y1="45" x2="76" y2="45" stroke="${silver}" stroke-width="2"/>
-        <polygon points="76,47 81,56 76,65 71,56" fill="${sun}" stroke="${cream}" stroke-width="1"/>`,
-    10: `<!-- X 命運之輪：中央TARO八輻輪盤、四角四活物象徵 -->
-        <circle cx="57" cy="54" r="24" fill="none" stroke="${gold}" stroke-width="2.2"/>
-        <circle cx="57" cy="54" r="14" fill="none" stroke="${cyan}" stroke-width="1.4"/>
-        <line x1="57" y1="30" x2="57" y2="78" stroke="${gold}" stroke-width="1.3"/>
-        <line x1="33" y1="54" x2="81" y2="54" stroke="${gold}" stroke-width="1.3"/>
-        <line x1="40" y1="37" x2="74" y2="71" stroke="${gold}" stroke-width="1.1"/>
-        <line x1="74" y1="37" x2="40" y2="71" stroke="${gold}" stroke-width="1.1"/>
-        <circle cx="24" cy="22" r="5" fill="${cream}"/><circle cx="90" cy="22" r="5" fill="${sun}"/>
-        <circle cx="24" cy="86" r="5" fill="${emerald}"/><circle cx="90" cy="86" r="5" fill="${crimson}"/>`,
-    11: `<!-- XI 正義：紫色帷幕前、右手寶劍指天、左手公平天平 -->
-        <rect x="24" y="18" width="66" height="68" fill="#4c1d95" opacity="0.55" stroke="${gold}" stroke-width="1.2"/>
-        <circle cx="57" cy="30" r="5.5" fill="${gold}"/>
-        <path d="M43 38 L71 38 L75 84 L39 84 Z" fill="#b91c1c" stroke="${gold}" stroke-width="1.3"/>
-        <line x1="35" y1="20" x2="35" y2="56" stroke="${silver}" stroke-width="2.3"/>
-        <line x1="30" y1="48" x2="40" y2="48" stroke="${gold}" stroke-width="2"/>
-        <line x1="72" y1="46" x2="88" y2="46" stroke="${gold}" stroke-width="1.6"/>
-        <path d="M72 46 L68 56 L76 56 Z M88 46 L84 56 L92 56 Z" fill="${gold}"/>`,
-    12: `<!-- XII 倒吊人：T字活木十字架、單足倒懸、頭部智慧光環 -->
-        <line x1="26" y1="22" x2="88" y2="22" stroke="${goldDark}" stroke-width="4"/>
-        <line x1="57" y1="16" x2="57" y2="24" stroke="${gold}" stroke-width="2.5"/>
-        <path d="M57 24 L57 44 L45 54 L57 46" stroke="${crimson}" stroke-width="2.6" fill="none"/>
-        <path d="M57 46 L57 68 M57 54 L46 62 M57 54 L68 62" stroke="${cyan}" stroke-width="2.6" stroke-linecap="round"/>
-        <circle cx="57" cy="76" r="6" fill="${cream}"/>
-        <circle cx="57" cy="76" r="10" fill="none" stroke="${sun}" stroke-width="1.6" stroke-dasharray="2 2"/>`,
-    13: `<!-- XIII 死神：白馬騎士、黑旗白玫瑰、遠方雙塔間升起太陽 -->
-        <path d="M76 74 L76 56 L82 56 L82 74 M88 74 L88 56 L94 56 L94 74" fill="#1e293b" stroke="${gold}" stroke-width="1"/>
-        <circle cx="85" cy="64" r="5" fill="${sun}"/>
-        <rect x="30" y="22" width="24" height="16" fill="#0f172a" stroke="${silver}" stroke-width="1.2"/>
-        <circle cx="42" cy="30" r="4" fill="${cream}"/>
-        <line x1="54" y1="22" x2="54" y2="66" stroke="${silver}" stroke-width="2"/>
-        <path d="M36 62 L68 62 L74 84 M42 62 L36 84" stroke="${cream}" stroke-width="3" fill="none"/>`,
-    14: `<!-- XIV 節制：大天使雙杯傾倒生命之水、一足踏水一足踏岸 -->
-        <path d="M32 34 Q46 22 57 34 Q68 22 82 34" stroke="${crimson}" stroke-width="2" fill="none"/>
-        <circle cx="57" cy="28" r="5" fill="${gold}"/>
-        <path d="M47 36 L67 36 L70 76 L44 76 Z" fill="${cream}" stroke="${cyan}" stroke-width="1.2"/>
-        <rect x="38" y="46" width="6" height="8" fill="${gold}"/><rect x="70" y="54" width="6" height="8" fill="${gold}"/>
-        <path d="M44 50 Q57 48 70 58" stroke="${cyan}" stroke-width="1.8" fill="none"/>
-        <path d="M22 88 Q57 82 92 88" stroke="${cyan}" stroke-width="2" fill="none"/>`,
-    15: `<!-- XV 惡魔：倒五芒星、黑石座上的巴風特與鎖鏈男女 -->
-        <polygon points="57,26 53,16 64,22 50,22 61,16" fill="none" stroke="${crimson}" stroke-width="1.3"/>
-        <path d="M42 36 Q57 26 72 36 L68 62 L46 62 Z" fill="#1e293b" stroke="${gold}" stroke-width="1.4"/>
-        <circle cx="57" cy="36" r="6" fill="#475569" stroke="${crimson}" stroke-width="1.2"/>
-        <path d="M57 62 L38 76 M57 62 L76 76" stroke="${silver}" stroke-width="1.5" stroke-dasharray="3 2"/>
-        <circle cx="36" cy="78" r="4.5" fill="${gold}"/><circle cx="78" cy="78" r="4.5" fill="${gold}"/>`,
-    16: `<!-- XVI 高塔：閃電擊中皇冠高塔、火焰與墜落之人 -->
-        <rect x="44" y="34" width="26" height="58" fill="#334155" stroke="${gold}" stroke-width="1.4"/>
-        <polygon points="42,34 57,22 72,34" fill="${gold}" transform="rotate(-22 66 30)"/>
-        <polyline points="24,14 44,30 36,34 56,48" fill="none" stroke="${sun}" stroke-width="2.5"/>
-        <path d="M26 66 L34 78 M86 64 L78 78" stroke="${crimson}" stroke-width="2.2"/>`,
-    17: `<!-- XVII 星星：八芒大星與七小星、少女單膝跪池畔傾倒雙瓶之水 -->
-        <polygon points="57,10 59,18 67,20 59,22 57,30 55,22 47,20 55,18" fill="${sun}" stroke="${cream}" stroke-width="1"/>
-        <circle cx="32" cy="22" r="2" fill="${gold}"/><circle cx="82" cy="22" r="2" fill="${gold}"/>
-        <circle cx="26" cy="34" r="1.8" fill="${gold}"/><circle cx="88" cy="34" r="1.8" fill="${gold}"/>
-        <circle cx="57" cy="46" r="5" fill="${cream}"/>
-        <path d="M57 52 L52 72 L64 78" stroke="${cream}" stroke-width="2.3" fill="none"/>
-        <path d="M44 58 Q36 68 34 84 M68 58 Q76 68 78 84" stroke="${cyan}" stroke-width="1.8" fill="none"/>
-        <ellipse cx="57" cy="88" rx="34" ry="5" fill="#1d4ed8" stroke="${cyan}" stroke-width="1.2"/>`,
-    18: `<!-- XVIII 月亮：滿月新月相融、雙塔、狼與犬吠月、水中龍蝦 -->
-        <circle cx="57" cy="24" r="12" fill="${sun}" stroke="${gold}" stroke-width="1.4"/>
-        <rect x="22" y="42" width="11" height="30" fill="#1e293b" stroke="${gold}" stroke-width="1.2"/>
-        <rect x="81" y="42" width="11" height="30" fill="#1e293b" stroke="${gold}" stroke-width="1.2"/>
-        <path d="M38 72 L42 60 L46 72 M68 72 L72 60 L76 72" stroke="${silver}" stroke-width="1.8" fill="none"/>
-        <ellipse cx="57" cy="86" rx="28" ry="6" fill="#1e3a8a" stroke="${cyan}" stroke-width="1.2"/>
-        <circle cx="57" cy="86" r="3" fill="${crimson}"/>`,
-    19: `<!-- XIX 太陽：光芒萬丈的太陽、向日葵花牆、騎白馬的純真孩童 -->
-        <circle cx="57" cy="26" r="13" fill="${sun}" stroke="${cream}" stroke-width="1.5"/>
-        <line x1="57" y1="8" x2="57" y2="12" stroke="${sun}" stroke-width="2"/><line x1="36" y1="26" x2="40" y2="26" stroke="${sun}" stroke-width="2"/><line x1="74" y1="26" x2="78" y2="26" stroke="${sun}" stroke-width="2"/>
-        <rect x="22" y="48" width="70" height="10" fill="#78350f" stroke="${gold}" stroke-width="1"/>
-        <circle cx="34" cy="45" r="4" fill="${sun}"/><circle cx="80" cy="45" r="4" fill="${sun}"/>
-        <circle cx="57" cy="56" r="4.5" fill="${cream}"/>
-        <path d="M40 72 L72 72 L76 88 M44 72 L40 88" stroke="${cream}" stroke-width="2.8" fill="none"/>`,
-    20: `<!-- XX 審判：大天使加百列吹響十字旗號角、眾生破棺覺醒 -->
-        <circle cx="57" cy="22" r="6" fill="${gold}"/>
-        <path d="M34 26 Q57 16 80 26" stroke="${crimson}" stroke-width="2" fill="none"/>
-        <polygon points="57,30 48,48 66,48" fill="${gold}" stroke="${cream}" stroke-width="1"/>
-        <rect x="30" y="76" width="54" height="12" fill="#334155" stroke="${silver}" stroke-width="1.3"/>
-        <path d="M42 76 L42 62 M57 76 L57 58 M72 76 L72 62" stroke="${cream}" stroke-width="2.2"/>`,
-    21: `<!-- XXI 世界：月桂花環、舞動女神手持雙杖、四角四活物 -->
-        <ellipse cx="57" cy="54" rx="22" ry="30" fill="none" stroke="${emerald}" stroke-width="3"/>
-        <ellipse cx="57" cy="54" rx="22" ry="30" fill="none" stroke="${gold}" stroke-width="1" stroke-dasharray="4 3"/>
-        <circle cx="57" cy="38" r="5" fill="${cream}"/>
-        <path d="M57 44 L54 62 L63 72 M57 48 L44 44 M57 48 L70 54" stroke="${cream}" stroke-width="2.3" fill="none"/>
-        <circle cx="24" cy="20" r="4.5" fill="${gold}"/><circle cx="90" cy="20" r="4.5" fill="${sun}"/>
-        <circle cx="24" cy="88" r="4.5" fill="${cyan}"/><circle cx="90" cy="88" r="4.5" fill="${crimson}"/>`
-  };
+const RWS_SUIT_PREFIX = {
+  wands: "Wands",
+  cups: "Cups",
+  swords: "Swords",
+  pentacles: "Pents"
+};
 
-  let innerSvg = "";
+function getRWSImageUrl(card) {
+  let filename = "";
   if (card.type === "major") {
-    innerSvg = majorScenes[card.rank] || majorScenes[0];
+    filename = RWS_MAJOR_FILES[card.rank] || RWS_MAJOR_FILES[0];
   } else {
-    // 小阿爾克那經典偉特牌面（包含王牌雲中手、數字牌陣列、宮廷人物與元素符號）
-    const suitDraw = {
-      wands: (x, y, s = 1) => `<g transform="translate(${x},${y}) scale(${s})">
-        <line x1="0" y1="-14" x2="0" y2="14" stroke="#d97706" stroke-width="3.2" stroke-linecap="round"/>
-        <path d="M0 -6 L5 -10 M0 2 L-5 -2 M0 8 L5 4" stroke="${emerald}" stroke-width="1.8" stroke-linecap="round"/>
-      </g>`,
-      cups: (x, y, s = 1) => `<g transform="translate(${x},${y}) scale(${s})">
-        <path d="M-7 -9 L7 -9 L5 1 Q0 5 -5 1 Z" fill="${gold}" stroke="${cream}" stroke-width="1.1"/>
-        <line x1="0" y1="3" x2="0" y2="10" stroke="${gold}" stroke-width="2"/>
-        <line x1="-5" y1="10" x2="5" y2="10" stroke="${gold}" stroke-width="2"/>
-      </g>`,
-      swords: (x, y, s = 1) => `<g transform="translate(${x},${y}) scale(${s})">
-        <polygon points="0,-16 2.5,-11 2.5,6 -2.5,6 -2.5,-11" fill="${silver}" stroke="${cyan}" stroke-width="0.9"/>
-        <line x1="-6" y1="6" x2="6" y2="6" stroke="${gold}" stroke-width="2.2"/>
-        <line x1="0" y1="6" x2="0" y2="12" stroke="${goldDark}" stroke-width="2"/>
-      </g>`,
-      pentacles: (x, y, s = 1) => `<g transform="translate(${x},${y}) scale(${s})">
-        <circle cx="0" cy="0" r="9.5" fill="${gold}" stroke="${cream}" stroke-width="1.2"/>
-        <polygon points="0,-6.5 2,-1.5 7,-1.5 3,1.8 4.5,6.5 0,3.5 -4.5,6.5 -3,1.8 -7,-1.5 -2,-1.5" fill="none" stroke="#451a03" stroke-width="1.1"/>
-      </g>`
-    };
-    const drawSym = suitDraw[card.suit];
-
-    if (card.rank === 1) {
-      // 王牌：祥雲伸出之手高舉單一聖物
-      innerSvg = `
-        <path d="M22 72 Q36 62 48 70 Q58 62 72 72" fill="#334155" stroke="${silver}" stroke-width="1.4"/>
-        ${drawSym(57, 42, 1.85)}
-        <circle cx="57" cy="42" r="24" fill="none" stroke="${gold}" stroke-width="1" stroke-dasharray="3 3"/>
-      `;
-    } else if (card.rank >= 2 && card.rank <= 10) {
-      // 數字 2-10 依經典偉特幾何排列
-      const layouts = {
-        2: [[40,54],[74,54]],
-        3: [[36,64],[57,38],[78,64]],
-        4: [[38,36],[76,36],[38,72],[76,72]],
-        5: [[36,34],[78,34],[57,54],[36,74],[78,74]],
-        6: [[38,32],[76,32],[38,54],[76,54],[38,76],[76,76]],
-        7: [[38,30],[76,30],[57,42],[38,56],[76,56],[38,78],[76,78]],
-        8: [[36,28],[78,28],[36,46],[78,46],[36,64],[78,64],[36,82],[78,82]],
-        9: [[34,28],[57,28],[80,28],[34,54],[57,54],[80,54],[34,80],[57,80],[80,80]],
-        10: [[34,26],[80,26],[57,36],[34,48],[80,48],[34,66],[80,66],[57,76],[34,86],[80,86]]
-      };
-      const pts = layouts[card.rank] || [[57,54]];
-      const sc = card.rank >= 7 ? 0.68 : 0.82;
-      innerSvg = pts.map(([px, py]) => drawSym(px, py, sc)).join("");
-    } else {
-      // 宮廷牌：11 侍者、12 騎士、13 皇后、14 國王
-      const courtMap = {
-        11: `<!-- 侍者 Page：年輕使者站立凝視手中聖物 -->
-             <circle cx="46" cy="32" r="5.5" fill="${cream}"/>
-             <path d="M36 40 L56 40 L58 84 L34 84 Z" fill="#1e3a8a" stroke="${cyan}" stroke-width="1.3"/>
-             ${drawSym(74, 48, 1.15)}`,
-        12: `<!-- 騎士 Knight：披甲騎士策馬奔騰手持聖物 -->
-             <circle cx="52" cy="28" r="5" fill="${silver}"/>
-             <path d="M44 35 L60 35 L62 56 L42 56 Z" fill="#334155" stroke="${gold}" stroke-width="1.3"/>
-             <path d="M30 62 L72 58 L82 84 M38 62 L30 84" stroke="${cream}" stroke-width="2.8" fill="none"/>
-             ${drawSym(78, 36, 1.1)}`,
-        13: `<!-- 皇后 Queen：端坐王座優雅持握聖物 -->
-             <rect x="30" y="26" width="54" height="62" rx="5" fill="#312e81" stroke="${gold}" stroke-width="1.3"/>
-             <polygon points="48,24 52,18 57,23 62,18 66,24" fill="${gold}"/>
-             <circle cx="57" cy="33" r="5.5" fill="${cream}"/>
-             <path d="M44 41 L70 41 L73 82 L41 82 Z" fill="#065f46" stroke="${emerald}" stroke-width="1.2"/>
-             ${drawSym(78, 56, 1.1)}`,
-        14: `<!-- 國王 King：威嚴王座統御全局手持聖物 -->
-             <rect x="26" y="22" width="62" height="66" rx="4" fill="#451a03" stroke="${gold}" stroke-width="1.5"/>
-             <polygon points="47,22 52,14 57,21 62,14 67,22" fill="${sun}" stroke="${cream}" stroke-width="0.9"/>
-             <circle cx="57" cy="31" r="5.5" fill="${gold}"/>
-             <path d="M42 39 L72 39 L75 82 L39 82 Z" fill="#991b1b" stroke="${gold}" stroke-width="1.3"/>
-             ${drawSym(79, 54, 1.15)}`
-      };
-      innerSvg = courtMap[card.rank] || drawSym(57, 54, 1.4);
-    }
+    const prefix = RWS_SUIT_PREFIX[card.suit] || "Wands";
+    const numStr = String(card.rank).padStart(2, "0");
+    filename = `${prefix}${numStr}.jpg`;
   }
-
-  return `<svg viewBox="0 0 114 108" width="106" height="100" style="display:block; margin:4px auto; filter:drop-shadow(0 2px 6px rgba(0,0,0,0.55));">
-    <rect x="4" y="4" width="106" height="100" rx="8" fill="rgba(15, 12, 41, 0.72)" stroke="rgba(230,194,122,0.45)" stroke-width="1.2"/>
-    ${innerSvg}
-  </svg>`;
+  return `https://commons.wikimedia.org/wiki/Special:FilePath/${filename}?width=360`;
 }
 
+function buildVintageRWSFallbackSVG(card) {
+  // 經典 1909 Pamela Colman Smith 復古羊皮紙黑線水彩風格備援繪製
+  const sky = card.suit === "swords" ? "#cbd5e1" : card.suit === "cups" ? "#dbeafe" : card.suit === "wands" ? "#fef3c7" : "#fef9c3";
+  const ground = card.suit === "pentacles" ? "#fde047" : card.suit === "wands" ? "#fcd34d" : "#e5e7eb";
+  const ink = "#1c1917";
+  const numeralTop = card.type === "major" ? card.numeral : (card.rank <= 10 ? ["","I","II","III","IV","V","VI","VII","VIII","IX","X"][card.rank] : "");
+
+  return `
+    <svg viewBox="0 0 180 300" style="width:100%; height:100%; display:block; background:#f8f5ec;">
+      <rect x="6" y="6" width="168" height="288" fill="${sky}" stroke="${ink}" stroke-width="2.2"/>
+      <path d="M6 215 Q90 202 174 215 L174 294 L6 294 Z" fill="${ground}" stroke="${ink}" stroke-width="1.6"/>
+      ${numeralTop ? `<text x="90" y="26" font-family="Times New Roman, serif" font-size="16" font-weight="bold" fill="${ink}" text-anchor="middle">${numeralTop}</text>` : ""}
+      <circle cx="90" cy="135" r="46" fill="rgba(255,255,255,0.55)" stroke="${ink}" stroke-width="1.5" stroke-dasharray="3 2"/>
+      <text x="90" y="148" font-size="44" text-anchor="middle">${card.symbol}</text>
+      <rect x="6" y="262" width="168" height="32" fill="#fbf9f3" stroke="${ink}" stroke-width="2"/>
+      <text x="90" y="283" font-family="Times New Roman, serif" font-size="13" font-weight="bold" fill="${ink}" text-anchor="middle" letter-spacing="0.6">${card.en.toUpperCase()}.</text>
+    </svg>
+  `;
+}
+
+function renderRiderWaiteCardMedia(card, compact = false) {
+  const url = getRWSImageUrl(card);
+  const fallbackEncoded = encodeURIComponent(buildVintageRWSFallbackSVG(card));
+  const hStyle = compact ? "height: 158px; width: 96px;" : "width: 100%; height: 100%;";
+  return `
+    <img
+      src="${url}"
+      alt="${card.cn} (${card.en}) - Rider-Waite Tarot"
+      loading="lazy"
+      referrerpolicy="no-referrer"
+      style="${hStyle} object-fit: cover; display: block; border-radius: 4px; background: #f8f5ec;"
+      onerror="this.onerror=null; this.src='data:image/svg+xml;utf8,${fallbackEncoded}';"
+    />
+  `;
+}
 
 // ============================================================================
 // 2. 全域狀態與個人星盤命理運算
@@ -2293,32 +2364,36 @@ function startRitual() {
   }, 1150);
 }
 
+let activeTouchDeckIdx = -1;
+
 function renderRitualBoard() {
   const spread = SPREAD_DEFINITIONS[STATE.spreadType];
   document.getElementById("activeQuestionDisplay").textContent = STATE.question;
   updateDrawStatusText();
 
-  // 渲染圖片同款：弧形扇面攤牌（計算每張牌的水平位移、弧度下沉與旋轉角度）
   const fan = document.getElementById("deckFanContainer");
-  fan.innerHTML = "";
+  fan.innerHTML = `<div id="fanScrubIndicator" class="fan-scrub-indicator">第 1 張</div>`;
   const totalCards = STATE.shuffledDeck.length;
-  // 響應式控制扇面總寬度與角度跨度
-  const containerWidth = Math.min(window.innerWidth - 70, 960);
-  const spreadWidth = Math.max(280, containerWidth - 110);
-  const maxAngle = totalCards > 30 ? 24 : 18;
+  const isMobile = window.innerWidth <= 640;
+  const containerWidth = isMobile ? (window.innerWidth - 44) : Math.min(window.innerWidth - 70, 960);
+  const cardW = isMobile ? 68 : 96;
+  const spreadWidth = Math.max(230, containerWidth - cardW - 8);
+  const maxAngle = isMobile ? (totalCards > 30 ? 20 : 15) : (totalCards > 30 ? 24 : 18);
+  const liftDist = isMobile ? 18 : 22;
 
   STATE.shuffledDeck.forEach((card, idx) => {
-    const t = totalCards > 1 ? (idx / (totalCards - 1)) - 0.5 : 0; // -0.5 ~ +0.5
+    const t = totalCards > 1 ? (idx / (totalCards - 1)) - 0.5 : 0;
     const xOffset = t * spreadWidth;
     const angle = t * (maxAngle * 2);
-    const arcDrop = Math.pow(t * 2, 2) * 28; // 兩側自然下垂形成優雅弧線
+    const arcDrop = Math.pow(t * 2, 2) * (isMobile ? 18 : 28);
 
     const item = document.createElement("div");
     item.className = "fan-card-item";
+    item.dataset.idx = idx;
     item.title = `第 ${idx + 1} 張牌（點擊抽取）`;
     item.style.zIndex = idx + 1;
     const baseTransform = `translate(${xOffset.toFixed(1)}px, ${arcDrop.toFixed(1)}px) rotate(${angle.toFixed(2)}deg)`;
-    const hoverTransform = `translate(${xOffset.toFixed(1)}px, ${(arcDrop - 22).toFixed(1)}px) rotate(${angle.toFixed(2)}deg) scale(1.07)`;
+    const hoverTransform = `translate(${xOffset.toFixed(1)}px, ${(arcDrop - liftDist).toFixed(1)}px) rotate(${angle.toFixed(2)}deg) scale(1.08)`;
     item.style.transform = baseTransform;
     item.style.setProperty("--hover-transform", hoverTransform);
 
@@ -2326,8 +2401,12 @@ function renderRitualBoard() {
     fan.appendChild(item);
   });
 
+  // 綁定手機觸控左右滑動感應選牌（解決手機手指太粗難點單張重疊牌卡的問題）
+  setupMobileFanTouch(fan, totalCards, spreadWidth);
+
   // 渲染上方桌面空牌位
   const slotsBox = document.getElementById("slotsContainer");
+  slotsBox.className = spread.count === 1 ? "slots-grid single-slot" : "slots-grid";
   slotsBox.innerHTML = "";
   spread.positions.forEach((pos, idx) => {
     const slot = document.createElement("div");
@@ -2338,8 +2417,8 @@ function renderRitualBoard() {
       <div class="flip-card" id="flipCard_${idx}" onclick="flipSlotCard(${idx})">
         <div class="flip-card-inner">
           <div class="flip-face flip-back" id="slotBack_${idx}">
-            <div style="font-size:1.3rem; opacity:0.6; margin-bottom:6px;">✦</div>
-            <div style="font-size:0.78rem; font-weight:600;" id="slotHint_${idx}">牌位 ${idx + 1}<br>等待抽牌</div>
+            <div style="font-size:1.2rem; opacity:0.6; margin-bottom:4px;">✦</div>
+            <div style="font-size:0.74rem; font-weight:600;" id="slotHint_${idx}">牌位 ${idx + 1}<br>等待抽牌</div>
           </div>
           <div class="flip-face flip-front" id="slotFront_${idx}"></div>
         </div>
@@ -2353,6 +2432,71 @@ function renderRitualBoard() {
   document.getElementById("viewReportBtn").style.display = "none";
 }
 
+function setupMobileFanTouch(fanEl, totalCards, spreadWidth) {
+  const getIdxFromTouch = (touch) => {
+    const rect = fanEl.getBoundingClientRect();
+    const centerX = rect.left + rect.width / 2;
+    const relX = touch.clientX - centerX;
+    const t = Math.max(-0.5, Math.min(0.5, relX / spreadWidth));
+    let idx = Math.round((t + 0.5) * (totalCards - 1));
+    idx = Math.max(0, Math.min(totalCards - 1, idx));
+    // 若該張已抽過，自動尋找最近未抽的一張
+    const cards = fanEl.querySelectorAll(".fan-card-item");
+    if (cards[idx] && cards[idx].classList.contains("picked")) {
+      for (let offset = 1; offset < totalCards; offset++) {
+        if (cards[idx + offset] && !cards[idx + offset].classList.contains("picked")) return idx + offset;
+        if (cards[idx - offset] && !cards[idx - offset].classList.contains("picked")) return idx - offset;
+      }
+    }
+    return idx;
+  };
+
+  const highlightTouchCard = (idx) => {
+    const cards = fanEl.querySelectorAll(".fan-card-item");
+    cards.forEach(c => c.classList.remove("touch-active"));
+    const indicator = document.getElementById("fanScrubIndicator");
+    const spread = SPREAD_DEFINITIONS[STATE.spreadType];
+    if (STATE.drawnCards.length >= spread.count) {
+      if (indicator) indicator.classList.remove("active");
+      return;
+    }
+    if (idx >= 0 && cards[idx] && !cards[idx].classList.contains("picked")) {
+      cards[idx].classList.add("touch-active");
+      activeTouchDeckIdx = idx;
+      if (indicator) {
+        indicator.textContent = `感應第 ${idx + 1} 張牌 • 放開手指抽取`;
+        indicator.classList.add("active");
+      }
+    }
+  };
+
+  fanEl.ontouchstart = (e) => {
+    if (!e.touches.length) return;
+    const idx = getIdxFromTouch(e.touches[0]);
+    highlightTouchCard(idx);
+  };
+
+  fanEl.ontouchmove = (e) => {
+    if (!e.touches.length) return;
+    e.preventDefault();
+    const idx = getIdxFromTouch(e.touches[0]);
+    highlightTouchCard(idx);
+  };
+
+  fanEl.ontouchend = (e) => {
+    const indicator = document.getElementById("fanScrubIndicator");
+    if (indicator) indicator.classList.remove("active");
+    const cards = fanEl.querySelectorAll(".fan-card-item");
+    cards.forEach(c => c.classList.remove("touch-active"));
+    if (activeTouchDeckIdx >= 0 && cards[activeTouchDeckIdx]) {
+      const targetEl = cards[activeTouchDeckIdx];
+      const chosenIdx = activeTouchDeckIdx;
+      activeTouchDeckIdx = -1;
+      pickCardFromDeck(chosenIdx, targetEl);
+    }
+  };
+}
+
 function updateDrawStatusText() {
   const spread = SPREAD_DEFINITIONS[STATE.spreadType];
   const needed = spread.count;
@@ -2363,7 +2507,12 @@ function updateDrawStatusText() {
   if (picked < needed) {
     const nextPos = spread.positions[picked];
     statusEl.innerHTML = `請從下方弧形牌陣點選牌卡（已選 ${picked} / ${needed} 張）— 下一張對應：<span style="color:#ffe5a8;">【${nextPos.title}】</span>`;
-    if (botTextEl) botTextEl.textContent = `請憑直覺點選第 ${picked + 1} 張牌（${nextPos.title}）...`;
+    if (botTextEl) {
+      const isMob = window.innerWidth <= 640;
+      botTextEl.textContent = isMob
+        ? `手指左右滑動感應，放開抽取第 ${picked + 1} 張（${nextPos.title}）`
+        : `請憑直覺點選第 ${picked + 1} 張牌（${nextPos.title}）...`;
+    }
   } else if (STATE.flippedCount < needed) {
     statusEl.innerHTML = `✨ 牌陣已抽取完畢！正在揭示牌面（已翻開 ${STATE.flippedCount} / ${needed} 張）`;
     if (botTextEl) botTextEl.textContent = `電腦判讀中... 點擊上方牌卡或自動揭示`;
@@ -2400,14 +2549,12 @@ function pickCardFromDeck(deckIdx, domEl) {
   frontEl.innerHTML = `
     <div class="card-number-badge">${slotIdx + 1}</div>
     <div class="card-art-box ${card.isReversed ? "reversed-art" : ""}">
-      <div class="card-numeral">${card.numeral}</div>
-      ${renderTarotCardSVG(card)}
+      ${renderRiderWaiteCardMedia(card, false)}
     </div>
     <div class="card-title-banner">
-      <div class="card-en-name">${card.en}</div>
-      <div class="card-cn-name">${card.cn}</div>
+      <span class="card-cn-name">${card.cn}</span>
       <span class="orientation-badge ${card.isReversed ? "orientation-reversed" : "orientation-upright"}">
-        ${card.isReversed ? "逆位 Reversed" : "正位 Upright"}
+        ${card.isReversed ? "逆位" : "正位"}
       </span>
     </div>
   `;
@@ -2619,17 +2766,22 @@ function renderFullReport() {
     const cardDiv = document.createElement("div");
     cardDiv.className = "reading-detail-card";
     cardDiv.innerHTML = `
-      <div class="reading-detail-header">
-        <div>
-          <span style="font-size:0.82rem; color:var(--gold); font-weight:700;">牌位 ${idx + 1}【${c.position.title}】</span>
-          <h4 style="font-size:1.12rem; color:#fff; margin-top:2px;">
-            ${c.symbol} ${c.cn}（${c.en}）
-            <span class="orientation-badge ${c.isReversed ? "orientation-reversed" : "orientation-upright"}" style="margin-left:8px;">
-              ${c.isReversed ? "逆位" : "正位"}
-            </span>
-          </h4>
+      <div class="reading-detail-header" style="align-items:flex-start;">
+        <div style="display:flex; gap:14px; align-items:center;">
+          <div style="flex-shrink:0; border:3px solid #fff; border-radius:6px; overflow:hidden; box-shadow:0 4px 12px rgba(0,0,0,0.5); ${c.isReversed ? "transform:rotate(180deg);" : ""}">
+            ${renderRiderWaiteCardMedia(c, true)}
+          </div>
+          <div>
+            <span style="font-size:0.82rem; color:var(--gold); font-weight:700;">牌位 ${idx + 1}【${c.position.title}】</span>
+            <h4 style="font-size:1.15rem; color:#fff; margin-top:3px;">
+              ${c.cn}（${c.en}）
+              <span class="orientation-badge ${c.isReversed ? "orientation-reversed" : "orientation-upright"}" style="margin-left:8px;">
+                ${c.isReversed ? "逆位" : "正位"}
+              </span>
+            </h4>
+            <div style="font-size:0.82rem; color:var(--text-muted); margin-top:4px;">${c.numeral} ｜ ${c.element}元素</div>
+          </div>
         </div>
-        <div style="font-size:0.82rem; color:var(--text-muted);">${c.numeral} ｜ ${c.element}元素</div>
       </div>
       <div style="font-size:0.84rem; color:#cbd5e1; margin-bottom:8px;">📍 牌位意義：${c.position.role}</div>
       <div class="kw-pills">${kws.map(k => `<span class="kw-pill"># ${k}</span>`).join("")}</div>
@@ -2953,15 +3105,19 @@ function renderCatalog() {
   });
 
   grid.innerHTML = filtered.map(c => `
-    <div class="catalog-item">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
-        <strong style="color:var(--gold-bright); font-size:0.96rem;">${c.cn}</strong>
-        <span style="font-size:0.74rem; color:var(--text-muted);">${c.element}元素</span>
+    <div class="catalog-item" style="display:flex; gap:12px; align-items:flex-start;">
+      <div style="flex-shrink:0; border:3px solid #fff; border-radius:6px; overflow:hidden; box-shadow:0 4px 12px rgba(0,0,0,0.45);">
+        ${renderRiderWaiteCardMedia(c, true)}
       </div>
-      <div style="font-size:0.76rem; color:#94a3b8; margin-bottom:6px;">${c.en}</div>
-      ${renderTarotCardSVG(c)}
-      <div style="margin-top:6px; margin-bottom:4px;"><span style="color:#6ee7b7;">正位：</span>${c.upKw.join("、")}</div>
-      <div><span style="color:#fda4af;">逆位：</span>${c.revKw.join("、")}</div>
+      <div style="flex:1; min-width:0;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:2px;">
+          <strong style="color:var(--gold-bright); font-size:0.98rem;">${c.cn}</strong>
+          <span style="font-size:0.72rem; color:var(--text-muted);">${c.element}元素</span>
+        </div>
+        <div style="font-size:0.74rem; color:#94a3b8; margin-bottom:6px;">${c.en}</div>
+        <div style="margin-bottom:4px; font-size:0.8rem;"><span style="color:#6ee7b7;">正位：</span>${c.upKw.join("、")}</div>
+        <div style="font-size:0.8rem;"><span style="color:#fda4af;">逆位：</span>${c.revKw.join("、")}</div>
+      </div>
     </div>
   `).join("");
 }
