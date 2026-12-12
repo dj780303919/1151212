@@ -714,70 +714,26 @@
     border: 1px solid #fda4af;
   }
 
-  /* 弧形扇面牌堆容器（完美復刻圖片中白邊星夜藍橫向扇形攤牌，GPU加速無卡頓） */
+  /* 弧形扇面牌堆容器（單一高幀率 Retina Canvas 繪製，78張牌滑動零卡頓、邊緣100%不裁切） */
   .deck-fan-stage {
     position: relative;
     width: 100%;
-    height: 220px;
-    margin: 6px auto 4px;
+    height: 226px;
+    margin: 4px auto 2px;
     display: flex;
     align-items: center;
     justify-content: center;
-    overflow: visible;
     user-select: none;
     -webkit-user-select: none;
-    contain: layout style;
+    touch-action: none;
   }
 
-  .fan-card-item {
-    position: absolute;
-    width: 92px;
-    height: 156px;
-    border-radius: 8px;
-    background-color: #13389c;
-    background-image:
-      radial-gradient(1.5px 1.5px at 20% 24%, #fde047 60%, transparent 100%),
-      radial-gradient(2px 2px at 72% 18%, #facc15 60%, transparent 100%),
-      radial-gradient(1.5px 1.5px at 44% 52%, #fef08a 60%, transparent 100%),
-      radial-gradient(1.8px 1.8px at 78% 74%, #fde047 60%, transparent 100%),
-      radial-gradient(1.5px 1.5px at 25% 80%, #facc15 60%, transparent 100%);
-    background-size: 46px 46px;
-    border: 2.5px solid #ffffff;
-    box-shadow: -1px 2px 5px rgba(15, 23, 42, 0.22);
+  #deckFanCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
     cursor: pointer;
-    transform-origin: 50% 130%;
-    will-change: transform;
-    backface-visibility: hidden;
-    -webkit-backface-visibility: hidden;
-    transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
-  }
-
-  /* 手指滑動期間關閉過渡動畫，實現零延遲跟手反應 */
-  .deck-fan-stage.is-scrubbing .fan-card-item {
-    transition: none !important;
-  }
-
-  .fan-card-item::after {
-    content: "";
-    position: absolute;
-    inset: 3px;
-    border: 1px solid rgba(253, 224, 71, 0.3);
-    border-radius: 4px;
-    pointer-events: none;
-  }
-
-  @media (hover: hover) {
-    .fan-card-item:hover:not(.picked) {
-      transform: var(--hover-transform) !important;
-      box-shadow: 0 10px 20px rgba(19, 56, 156, 0.45), 0 0 0 2px #facc15;
-      z-index: 200 !important;
-    }
-  }
-
-  .fan-card-item.picked {
-    opacity: 0;
-    pointer-events: none;
-    transform: translate3d(0, -50px, 0) scale(0.7) !important;
+    touch-action: none;
   }
 
   /* 扇形下方機器人判讀狀態列 */
@@ -1291,30 +1247,35 @@
     }
 
     .slots-grid {
-      gap: 6px;
-      min-height: 176px;
-      margin: 2px 0 8px;
+      gap: 6px 8px;
+      min-height: 150px;
+      margin: 0 0 6px;
       width: 100%;
     }
 
-    /* 使用百分比/視窗比例自動計算每張抽出的牌卡寬高，支援 320px ~ 430px 各尺寸手機 */
+    /* 1~3 張牌單排並排；4~5 張牌自動呈現「上3下1 / 上3下2」緊湊兩排，一屏完整可見 */
     .tarot-slot {
-      width: calc((100% - 14px) / 3);
-      max-width: 112px;
-      min-width: 84px;
+      width: calc((100% - 18px) / 3);
+      max-width: 104px;
+      min-width: 78px;
+    }
+    .slots-grid.multi-row .tarot-slot {
+      width: calc((100% - 20px) / 3);
+      max-width: 92px;
+      min-width: 74px;
     }
     .tarot-slot:nth-child(odd),
     .tarot-slot:nth-child(even) {
       transform: none;
     }
     .slots-grid.single-slot .tarot-slot {
-      width: clamp(128px, 38vw, 152px);
-      max-width: 152px;
+      width: clamp(124px, 36vw, 148px);
+      max-width: 148px;
     }
     .slot-label {
-      font-size: 0.65rem;
-      padding: 2px 5px;
-      margin-bottom: 4px;
+      font-size: 0.62rem;
+      padding: 1px 4px;
+      margin-bottom: 3px;
       width: 100%;
       white-space: nowrap;
       overflow: hidden;
@@ -1322,7 +1283,7 @@
     }
     .flip-card {
       width: 100%;
-      aspect-ratio: 10 / 17.4;
+      aspect-ratio: 10 / 16.8;
       height: auto;
     }
     .card-number-badge {
@@ -1345,19 +1306,12 @@
       padding: 0 4px;
     }
 
-    /* 手機版弧形扇面牌堆：尺寸自適應各款手機螢幕寬度，不超出邊界 */
+    /* 手機版弧形扇面牌堆：高幀率 Canvas 自適應各款手機螢幕寬度，邊緣完整可選 */
     .deck-fan-stage {
-      height: clamp(134px, 36vw, 162px);
-      margin: 4px auto 2px;
+      height: clamp(146px, 38vw, 174px);
+      margin: 2px auto 0;
       width: 100%;
       touch-action: none;
-    }
-    .fan-card-item {
-      width: clamp(52px, 14.5vw, 66px);
-      height: clamp(88px, 24.5vw, 112px);
-      border-width: 2px;
-      border-radius: 6px;
-      box-shadow: -1px 1px 3px rgba(15, 23, 42, 0.22);
     }
     .oracle-bot-icon {
       font-size: 1.35rem;
@@ -1555,9 +1509,10 @@
           <!-- 上方：已抽牌位展示區 -->
           <div id="slotsContainer" class="slots-grid"></div>
 
-          <!-- 中下方：星夜藍白邊弧形扇面攤牌區（支援手機手指左右滑動感應） -->
+          <!-- 中下方：星夜藍白邊弧形扇面攤牌區（60/120fps 流暢觸控滑動與點擊選牌） -->
           <div id="deckFanContainer" class="deck-fan-stage">
             <div id="fanScrubIndicator" class="fan-scrub-indicator">第 1 張</div>
+            <canvas id="deckFanCanvas"></canvas>
           </div>
 
           <!-- 底部：機器人判讀狀態列 -->
@@ -2397,78 +2352,220 @@ function startRitual() {
 }
 
 let activeTouchDeckIdx = -1;
-let fanCardNodes = [];
-let fanRafPending = false;
-let latestTouchClientX = 0;
+let fanPickedSet = new Set();
+let fanMetrics = null;
+let fanOffscreenSprite = null;
+let fanDrawScheduled = false;
+let lastTouchPickTimestamp = 0;
+
+// 預先繪製單張高解析星夜藍白邊牌背快取圖（離屏 Canvas，78張重複貼圖零開銷）
+function getCardBackSprite(cardW, cardH, dpr) {
+  const key = `${cardW}x${cardH}@${dpr}`;
+  if (fanOffscreenSprite && fanOffscreenSprite.key === key) {
+    return fanOffscreenSprite.canvas;
+  }
+  const pad = 4;
+  const off = document.createElement("canvas");
+  off.width = Math.round((cardW + pad * 2) * dpr);
+  off.height = Math.round((cardH + pad * 2) * dpr);
+  const octx = off.getContext("2d");
+  octx.scale(dpr, dpr);
+
+  const x = pad;
+  const y = pad;
+  const r = Math.max(5, Math.round(cardW * 0.09));
+
+  // 柔和立體陰影
+  octx.save();
+  octx.shadowColor = "rgba(15, 23, 42, 0.26)";
+  octx.shadowBlur = 4;
+  octx.shadowOffsetX = -1;
+  octx.shadowOffsetY = 2;
+
+  // 白色外框圓角矩形
+  octx.beginPath();
+  octx.roundRect(x, y, cardW, cardH, r);
+  octx.fillStyle = "#ffffff";
+  octx.fill();
+  octx.restore();
+
+  // 內層深寶藍底色
+  const border = Math.max(2, Math.round(cardW * 0.036));
+  const ix = x + border;
+  const iy = y + border;
+  const iw = cardW - border * 2;
+  const ih = cardH - border * 2;
+  const ir = Math.max(3, r - 2);
+
+  octx.save();
+  octx.beginPath();
+  octx.roundRect(ix, iy, iw, ih, ir);
+  octx.fillStyle = "#13389c";
+  octx.fill();
+  octx.clip();
+
+  // 金色細線內框
+  octx.strokeStyle = "rgba(253, 224, 71, 0.35)";
+  octx.lineWidth = 1;
+  octx.strokeRect(ix + 2.5, iy + 2.5, iw - 5, ih - 5);
+
+  // 散布金色星點（固定確定性座標，確保所有牌背精緻統一）
+  const stars = [
+    [0.22, 0.14, 1.3], [0.74, 0.12, 1.6], [0.46, 0.24, 1.1],
+    [0.18, 0.36, 1.5], [0.80, 0.33, 1.2], [0.54, 0.45, 1.6],
+    [0.28, 0.56, 1.2], [0.72, 0.58, 1.4], [0.42, 0.68, 1.1],
+    [0.20, 0.78, 1.5], [0.78, 0.76, 1.6], [0.52, 0.88, 1.3]
+  ];
+  for (let i = 0; i < stars.length; i++) {
+    const [sx, sy, sr] = stars[i];
+    octx.fillStyle = i % 2 === 0 ? "#fde047" : "#facc15";
+    octx.beginPath();
+    octx.arc(ix + iw * sx, iy + ih * sy, sr, 0, Math.PI * 2);
+    octx.fill();
+  }
+  octx.restore();
+
+  fanOffscreenSprite = { key, canvas: off, pad };
+  return off;
+}
 
 function layoutFanCardsOnly() {
   const fan = document.getElementById("deckFanContainer");
-  if (!fan || !fanCardNodes.length) return;
-  const totalCards = fanCardNodes.length;
+  const canvas = document.getElementById("deckFanCanvas");
+  if (!fan || !canvas || !STATE.shuffledDeck.length) return;
+
+  const totalCards = STATE.shuffledDeck.length;
   const isMobile = window.innerWidth <= 640;
-  const stageW = fan.clientWidth || (window.innerWidth - 36);
-  const sampleCard = fanCardNodes[0];
-  const cardW = sampleCard.offsetWidth || (isMobile ? 58 : 92);
-  const cardH = sampleCard.offsetHeight || (isMobile ? 98 : 156);
+  const stageW = fan.clientWidth || (window.innerWidth - 28);
+  const stageH = fan.clientHeight || (isMobile ? 156 : 226);
+  const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
 
-  // 依據螢幕寬度精確計算最大旋轉角與外接包圍盒，確保最左右兩端卡片絕不超出畫面
-  const maxAngle = isMobile ? (stageW < 360 ? 13 : 16) : (totalCards > 30 ? 22 : 17);
+  canvas.width = Math.round(stageW * dpr);
+  canvas.height = Math.round(stageH * dpr);
+
+  // 依據螢幕尺寸精算卡片尺寸與旋轉包圍盒，保證最左與最右邊緣的牌卡 100% 落在桌布內不被裁切
+  const cardW = isMobile ? Math.max(48, Math.min(64, Math.round(stageW * 0.155))) : 90;
+  const cardH = Math.round(cardW * 1.7);
+  const maxAngle = isMobile ? (stageW < 360 ? 12 : 15) : (totalCards > 30 ? 21 : 16);
   const maxRad = (maxAngle * Math.PI) / 180;
-  // 旋轉後卡片在水平方向佔據的實際半寬（含 transform-origin 50% 130% 產生的下擺偏移）
-  const rotatedHalfSpan = (cardW * Math.cos(maxRad) + cardH * 1.15 * Math.sin(maxRad)) / 2;
-  const safeMargin = isMobile ? 6 : 12;
-  const spreadWidth = Math.max(110, stageW - rotatedHalfSpan * 2 - safeMargin * 2);
-  const liftDist = isMobile ? 15 : 22;
-  const arcDepth = isMobile ? 14 : 24;
 
-  fan.dataset.spreadWidth = String(spreadWidth);
+  // 旋轉中心在牌底下方 25% 處 (pivotY = cardH * 0.75)，精算左右最外角水平跨度
+  const pivotOffsetY = cardH * 0.75;
+  const outerCornerX = (cardW / 2) * Math.cos(maxRad) + pivotOffsetY * Math.sin(maxRad);
+  const edgePadding = isMobile ? 8 : 14;
+  const spreadWidth = Math.max(96, stageW - outerCornerX * 2 - edgePadding * 2);
+  const arcDepth = isMobile ? 13 : 22;
+  const liftDist = isMobile ? 18 : 24;
+  const baseCenterY = stageH * 0.52;
 
+  const positions = new Array(totalCards);
   for (let idx = 0; idx < totalCards; idx++) {
-    const item = fanCardNodes[idx];
     const t = totalCards > 1 ? (idx / (totalCards - 1)) - 0.5 : 0;
-    const xOffset = t * spreadWidth;
-    const angle = t * (maxAngle * 2);
-    const arcDrop = Math.pow(t * 2, 2) * arcDepth;
-
-    const baseTransform = `translate3d(${xOffset.toFixed(1)}px, ${arcDrop.toFixed(1)}px, 0) rotate(${angle.toFixed(2)}deg)`;
-    const hoverTransform = `translate3d(${xOffset.toFixed(1)}px, ${(arcDrop - liftDist).toFixed(1)}px, 0) rotate(${angle.toFixed(2)}deg) scale(1.06)`;
-    item.style.transform = baseTransform;
-    item.style.setProperty("--hover-transform", hoverTransform);
+    const cx = stageW / 2 + t * spreadWidth;
+    const cy = baseCenterY + Math.pow(t * 2, 2) * arcDepth;
+    const rad = t * maxRad * 2;
+    positions[idx] = { cx, cy, rad };
   }
+
+  fanMetrics = {
+    stageW,
+    stageH,
+    dpr,
+    cardW,
+    cardH,
+    spreadWidth,
+    liftDist,
+    totalCards,
+    positions
+  };
+
+  scheduleFanRedraw();
+}
+
+function scheduleFanRedraw() {
+  if (fanDrawScheduled) return;
+  fanDrawScheduled = true;
+  requestAnimationFrame(() => {
+    fanDrawScheduled = false;
+    drawFanCanvas();
+  });
+}
+
+function drawFanCanvas() {
+  const canvas = document.getElementById("deckFanCanvas");
+  if (!canvas || !fanMetrics) return;
+  const ctx = canvas.getContext("2d");
+  const { stageW, stageH, dpr, cardW, cardH, liftDist, totalCards, positions } = fanMetrics;
+
+  ctx.save();
+  ctx.scale(dpr, dpr);
+  ctx.clearRect(0, 0, stageW, stageH);
+
+  const sprite = getCardBackSprite(cardW, cardH, dpr);
+  const pad = fanOffscreenSprite.pad;
+  const drawW = cardW + pad * 2;
+  const drawH = cardH + pad * 2;
+
+  // 先繪製所有未被選中且非當前高亮的牌卡
+  for (let idx = 0; idx < totalCards; idx++) {
+    if (fanPickedSet.has(idx) || idx === activeTouchDeckIdx) continue;
+    const { cx, cy, rad } = positions[idx];
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(rad);
+    ctx.drawImage(sprite, -drawW / 2, -drawH / 2, drawW, drawH);
+    ctx.restore();
+  }
+
+  // 最後繪製當前手指滑動感應或滑鼠懸停的那張牌，使其清晰浮出於最上層並帶金色光邊
+  if (activeTouchDeckIdx >= 0 && !fanPickedSet.has(activeTouchDeckIdx)) {
+    const { cx, cy, rad } = positions[activeTouchDeckIdx];
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(rad);
+    ctx.translate(0, -liftDist);
+    ctx.scale(1.06, 1.06);
+
+    ctx.shadowColor = "rgba(250, 204, 21, 0.85)";
+    ctx.shadowBlur = 12;
+    ctx.drawImage(sprite, -drawW / 2, -drawH / 2, drawW, drawH);
+
+    // 金色高亮外框
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = "#facc15";
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.roundRect(-cardW / 2, -cardH / 2, cardW, cardH, Math.max(5, Math.round(cardW * 0.09)));
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  ctx.restore();
 }
 
 function renderRitualBoard() {
   const spread = SPREAD_DEFINITIONS[STATE.spreadType];
   document.getElementById("activeQuestionDisplay").textContent = STATE.question;
+  fanPickedSet.clear();
+  activeTouchDeckIdx = -1;
   updateDrawStatusText();
 
   const fan = document.getElementById("deckFanContainer");
-  fan.innerHTML = `<div id="fanScrubIndicator" class="fan-scrub-indicator">第 1 張</div>`;
-  const totalCards = STATE.shuffledDeck.length;
-  const frag = document.createDocumentFragment();
-  fanCardNodes = new Array(totalCards);
+  fan.innerHTML = `<div id="fanScrubIndicator" class="fan-scrub-indicator">第 1 張</div><canvas id="deckFanCanvas"></canvas>`;
+  const canvas = document.getElementById("deckFanCanvas");
 
-  for (let idx = 0; idx < totalCards; idx++) {
-    const item = document.createElement("div");
-    item.className = "fan-card-item";
-    item.dataset.idx = idx;
-    item.title = `第 ${idx + 1} 張牌（點擊抽取）`;
-    item.style.zIndex = idx + 1;
-    item.onclick = () => pickCardFromDeck(idx, item);
-    fanCardNodes[idx] = item;
-    frag.appendChild(item);
-  }
-  fan.appendChild(frag);
-
-  // 計算不超出任何尺寸螢幕的扇形座標
+  // 計算不超出任何尺寸螢幕的扇形座標並繪製第一幀
   layoutFanCardsOnly();
 
-  // 綁定高效能 O(1) 手機滑動感應選牌
-  setupMobileFanTouch(fan, totalCards);
+  // 綁定無延遲、邊緣全覆蓋的觸控與滑鼠互動
+  setupFanInteractions(fan, canvas);
 
-  // 渲染上方桌面空牌位
+  // 渲染上方桌面空牌位（4~5 張牌在手機自動加上 multi-row 緊湊兩排樣式）
   const slotsBox = document.getElementById("slotsContainer");
-  slotsBox.className = spread.count === 1 ? "slots-grid single-slot" : "slots-grid";
+  if (spread.count === 1) slotsBox.className = "slots-grid single-slot";
+  else if (spread.count >= 4) slotsBox.className = "slots-grid multi-row";
+  else slotsBox.className = "slots-grid";
+
   slotsBox.innerHTML = "";
   spread.positions.forEach((pos, idx) => {
     const slot = document.createElement("div");
@@ -2476,7 +2573,7 @@ function renderRitualBoard() {
     slot.id = `slot_${idx}`;
     slot.innerHTML = `
       <div class="slot-label">${idx + 1}. ${pos.title}</div>
-      <div class="flip-card" id="flipCard_${idx}" onclick="flipSlotCard(${idx})">
+      <div class="flip-card" id="flipCard_${idx}" onclick="handleSlotTap(${idx})">
         <div class="flip-card-inner">
           <div class="flip-face flip-back" id="slotBack_${idx}">
             <div style="font-size:1.15rem; opacity:0.6; margin-bottom:4px;">✦</div>
@@ -2494,84 +2591,109 @@ function renderRitualBoard() {
   document.getElementById("viewReportBtn").style.display = "none";
 }
 
-function setupMobileFanTouch(fanEl, totalCards) {
+function handleSlotTap(slotIdx) {
+  // 防止剛在扇形牌堆放開手指時，瀏覽器補發的合成 click 誤觸上方牌位跳出警告
+  if (Date.now() - lastTouchPickTimestamp < 450) return;
+  flipSlotCard(slotIdx);
+}
+
+function setupFanInteractions(fanEl, canvas) {
   const indicator = document.getElementById("fanScrubIndicator");
 
+  // 依據手指或游標在整個扇形舞台內的 X 座標對應牌號，左右兩側邊緣皆保留充足感應區，第 1 張與第 78 張輕鬆選到
   const getIdxFromClientX = (clientX) => {
-    const rect = fanEl.getBoundingClientRect();
-    const spreadWidth = parseFloat(fanEl.dataset.spreadWidth) || Math.max(140, rect.width - 70);
+    if (!fanMetrics) return 0;
+    const rect = canvas.getBoundingClientRect();
+    const { totalCards, spreadWidth } = fanMetrics;
     const centerX = rect.left + rect.width / 2;
+    // 使用有效可滑動寬度（比視覺中心跨度略收窄 8px，確保手指滑到螢幕左右邊緣即可穩定選中首尾牌）
+    const activeSpan = Math.max(80, spreadWidth - 8);
     const relX = clientX - centerX;
-    const t = Math.max(-0.5, Math.min(0.5, relX / spreadWidth));
+    const t = Math.max(-0.5, Math.min(0.5, relX / activeSpan));
     let idx = Math.round((t + 0.5) * (totalCards - 1));
     idx = Math.max(0, Math.min(totalCards - 1, idx));
 
-    if (fanCardNodes[idx] && fanCardNodes[idx].classList.contains("picked")) {
+    if (fanPickedSet.has(idx)) {
       for (let offset = 1; offset < totalCards; offset++) {
-        if (fanCardNodes[idx + offset] && !fanCardNodes[idx + offset].classList.contains("picked")) return idx + offset;
-        if (fanCardNodes[idx - offset] && !fanCardNodes[idx - offset].classList.contains("picked")) return idx - offset;
+        if (idx + offset < totalCards && !fanPickedSet.has(idx + offset)) return idx + offset;
+        if (idx - offset >= 0 && !fanPickedSet.has(idx - offset)) return idx - offset;
       }
     }
     return idx;
   };
 
-  const applyTouchHighlight = (idx) => {
+  const setHighlightIdx = (idx, showIndicator) => {
     const spread = SPREAD_DEFINITIONS[STATE.spreadType];
     if (STATE.drawnCards.length >= spread.count) {
       if (indicator) indicator.classList.remove("active");
+      if (activeTouchDeckIdx !== -1) {
+        activeTouchDeckIdx = -1;
+        scheduleFanRedraw();
+      }
       return;
     }
-    if (idx === activeTouchDeckIdx) return;
-
-    // O(1) 只更新前一張與目前這一張，避免遍歷 78 張造成手機卡頓
-    if (activeTouchDeckIdx >= 0 && fanCardNodes[activeTouchDeckIdx]) {
-      fanCardNodes[activeTouchDeckIdx].classList.remove("touch-active");
-    }
-    if (idx >= 0 && fanCardNodes[idx] && !fanCardNodes[idx].classList.contains("picked")) {
-      fanCardNodes[idx].classList.add("touch-active");
+    if (idx !== activeTouchDeckIdx) {
       activeTouchDeckIdx = idx;
-      if (indicator) {
-        indicator.textContent = `感應第 ${idx + 1} 張牌 • 放開抽取`;
-        indicator.classList.add("active");
-      }
+      scheduleFanRedraw();
+    }
+    if (showIndicator && indicator && idx >= 0) {
+      indicator.textContent = `感應第 ${idx + 1} 張牌 • 放開抽取`;
+      indicator.classList.add("active");
     }
   };
 
-  fanEl.ontouchstart = (e) => {
-    if (!e.touches.length) return;
-    fanEl.classList.add("is-scrubbing");
-    const idx = getIdxFromClientX(e.touches[0].clientX);
-    applyTouchHighlight(idx);
-  };
-
-  fanEl.ontouchmove = (e) => {
+  // 手機觸控事件（全程 preventDefault 徹底阻斷瀏覽器合成 click 誤觸與頁面抖動）
+  canvas.ontouchstart = (e) => {
     if (!e.touches.length) return;
     e.preventDefault();
-    latestTouchClientX = e.touches[0].clientX;
-    if (!fanRafPending) {
-      fanRafPending = true;
-      requestAnimationFrame(() => {
-        fanRafPending = false;
-        const idx = getIdxFromClientX(latestTouchClientX);
-        applyTouchHighlight(idx);
-      });
-    }
+    const idx = getIdxFromClientX(e.touches[0].clientX);
+    setHighlightIdx(idx, true);
   };
 
-  const finishTouch = () => {
-    fanEl.classList.remove("is-scrubbing");
+  canvas.ontouchmove = (e) => {
+    if (!e.touches.length) return;
+    e.preventDefault();
+    const idx = getIdxFromClientX(e.touches[0].clientX);
+    setHighlightIdx(idx, true);
+  };
+
+  canvas.ontouchend = (e) => {
+    e.preventDefault();
     if (indicator) indicator.classList.remove("active");
-    if (activeTouchDeckIdx >= 0 && fanCardNodes[activeTouchDeckIdx]) {
-      const targetEl = fanCardNodes[activeTouchDeckIdx];
-      const chosenIdx = activeTouchDeckIdx;
-      targetEl.classList.remove("touch-active");
-      activeTouchDeckIdx = -1;
-      pickCardFromDeck(chosenIdx, targetEl);
+    const chosenIdx = activeTouchDeckIdx;
+    activeTouchDeckIdx = -1;
+    scheduleFanRedraw();
+
+    if (chosenIdx >= 0 && !fanPickedSet.has(chosenIdx)) {
+      lastTouchPickTimestamp = Date.now();
+      pickCardFromDeck(chosenIdx);
     }
   };
 
-  fanEl.ontouchend = finishTouch;
-  fanEl.ontouchcancel = finishTouch;
+  canvas.ontouchcancel = () => {
+    if (indicator) indicator.classList.remove("active");
+    activeTouchDeckIdx = -1;
+    scheduleFanRedraw();
+  };
+
+  // 桌機滑鼠懸停與點擊
+  canvas.onmousemove = (e) => {
+    const idx = getIdxFromClientX(e.clientX);
+    setHighlightIdx(idx, false);
+  };
+
+  canvas.onmouseleave = () => {
+    activeTouchDeckIdx = -1;
+    scheduleFanRedraw();
+  };
+
+  canvas.onclick = (e) => {
+    if (Date.now() - lastTouchPickTimestamp < 500) return;
+    const idx = getIdxFromClientX(e.clientX);
+    if (idx >= 0 && !fanPickedSet.has(idx)) {
+      pickCardFromDeck(idx);
+    }
+  };
 }
 
 function updateDrawStatusText() {
@@ -2603,12 +2725,14 @@ function updateDrawStatusText() {
   }
 }
 
-function pickCardFromDeck(deckIdx, domEl) {
+function pickCardFromDeck(deckIdx) {
   const spread = SPREAD_DEFINITIONS[STATE.spreadType];
   if (STATE.drawnCards.length >= spread.count) return;
-  if (domEl.classList.contains("picked")) return;
+  if (fanPickedSet.has(deckIdx)) return;
 
-  domEl.classList.add("picked");
+  fanPickedSet.add(deckIdx);
+  scheduleFanRedraw();
+
   const slotIdx = STATE.drawnCards.length;
   const card = STATE.shuffledDeck[deckIdx];
   STATE.drawnCards.push({
@@ -2621,7 +2745,7 @@ function pickCardFromDeck(deckIdx, domEl) {
   const frontEl = document.getElementById(`slotFront_${slotIdx}`);
   const backEl = document.getElementById(`slotBack_${slotIdx}`);
   backEl.classList.add("has-card");
-  backEl.innerHTML = `<div class="flip-back-emblem">✦</div><div style="font-size:0.78rem; color:#fef08a;">揭示中...</div>`;
+  backEl.innerHTML = `<div class="flip-back-emblem">✦</div><div style="font-size:0.74rem; color:#fef08a;">揭示中...</div>`;
 
   frontEl.innerHTML = `
     <div class="card-number-badge">${slotIdx + 1}</div>
@@ -2638,22 +2762,23 @@ function pickCardFromDeck(deckIdx, domEl) {
 
   updateDrawStatusText();
 
-  // 抽牌飛入上方牌位後自動順暢翻開，呈現如圖片般的桌上攤牌與即時判讀體驗
+  // 抽牌進入上方牌位後自動順暢翻開，呈現桌上攤牌與即時判讀體驗
   setTimeout(() => {
     flipSlotCard(slotIdx);
-  }, 260);
+  }, 240);
 }
 
 function autoPickRemaining() {
   const spread = SPREAD_DEFINITIONS[STATE.spreadType];
-  const allBacks = Array.from(document.querySelectorAll(".fan-card-item"));
+  const total = STATE.shuffledDeck.length;
   while (STATE.drawnCards.length < spread.count) {
-    const available = allBacks
-      .map((el, i) => ({ el, i }))
-      .filter(x => !x.el.classList.contains("picked"));
+    const available = [];
+    for (let i = 0; i < total; i++) {
+      if (!fanPickedSet.has(i)) available.push(i);
+    }
     if (!available.length) break;
-    const choice = available[Math.floor(Math.random() * available.length)];
-    pickCardFromDeck(choice.i, choice.el);
+    const choiceIdx = available[Math.floor(Math.random() * available.length)];
+    pickCardFromDeck(choiceIdx);
   }
 }
 
