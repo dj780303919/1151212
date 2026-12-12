@@ -719,7 +719,7 @@
     position: relative;
     width: 100%;
     max-width: 100%;
-    height: 272px;
+    height: 296px;
     margin: 4px auto 2px;
     display: flex;
     align-items: center;
@@ -1077,30 +1077,32 @@
     touch-action: manipulation;
   }
 
-  /* 手機滑動選牌即時預覽提示膠囊（獨立置於扇形牌堆上方，絕不被裁切或遮擋） */
+  /* 手機滑動選牌即時預覽提示膠囊（獨立置於扇形牌堆上方保留區，與牌面及手指完全錯開不被遮擋） */
   .fan-scrub-slot {
-    height: 30px;
+    min-height: 40px;
     display: flex;
     align-items: center;
     justify-content: center;
-    margin: 2px 0 4px;
+    margin: 4px 0 8px;
+    padding: 2px 6px;
     position: relative;
-    z-index: 20;
+    z-index: 60;
     pointer-events: none;
   }
   .fan-scrub-indicator {
     opacity: 0;
-    transform: translateY(4px) scale(0.95);
-    transition: opacity 0.14s ease, transform 0.14s ease;
-    background: #111827;
+    transform: translateY(3px) scale(0.96);
+    transition: opacity 0.12s ease, transform 0.12s ease;
+    background: #0f172a;
     color: #fde047;
-    border: 1.5px solid #facc15;
-    padding: 3px 14px;
+    border: 2px solid #facc15;
+    padding: 5px 16px;
     border-radius: 999px;
-    font-size: 0.8rem;
-    font-weight: 700;
+    font-size: 0.85rem;
+    font-weight: 800;
+    letter-spacing: 0.5px;
     white-space: nowrap;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.32);
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.35);
     pointer-events: none;
   }
   .fan-scrub-indicator.active {
@@ -1319,7 +1321,7 @@
 
     /* 手機版弧形扇面牌堆高度同步放大 20% */
     .deck-fan-stage {
-      height: clamp(212px, 55vw, 254px);
+      height: clamp(238px, 60vw, 276px);
       margin: 2px auto 0;
       width: 100%;
       touch-action: none;
@@ -2454,30 +2456,31 @@ function layoutFanCardsOnly() {
   const isMobile = window.innerWidth <= 640;
   const rect = fan.getBoundingClientRect();
   const stageW = Math.floor(rect.width || fan.clientWidth || (window.innerWidth - 32));
-  const stageH = Math.floor(rect.height || fan.clientHeight || (isMobile ? 226 : 272));
+  const stageH = Math.floor(rect.height || fan.clientHeight || (isMobile ? 252 : 296));
   if (stageW <= 0 || stageH <= 0) return;
 
   const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
   canvas.width = Math.round(stageW * dpr);
   canvas.height = Math.round(stageH * dpr);
 
-  // 選卡扇形牌面再放大 10%，並精算外接包圍盒確保左右邊緣不超出畫面
-  const cardW = isMobile ? Math.max(64, Math.min(88, Math.round(stageW * 0.212))) : 107;
+  // 選卡扇形牌寬提升至 100px（小螢幕依比例自適應，最大 100px），並精算包圍盒確保左右與上方皆不裁切
+  const cardW = isMobile ? Math.max(74, Math.min(100, Math.round(stageW * 0.255))) : 116;
   const cardH = Math.round(cardW * 1.68);
-  const maxAngle = isMobile ? (stageW < 360 ? 11 : 13.5) : (totalCards > 30 ? 20 : 15);
+  const maxAngle = isMobile ? (stageW < 360 ? 10 : 12.5) : (totalCards > 30 ? 19 : 14.5);
   const maxRad = (maxAngle * Math.PI) / 180;
-  const liftDist = isMobile ? 15 : 22;
+  const liftDist = isMobile ? 14 : 20;
 
   // 精算最外側卡片在「旋轉 + 浮起 + 1.06倍放大」下的最大水平半寬（含陰影邊距 6px）
   const rotatedHalfW = (cardW / 2) * Math.cos(maxRad) + (cardH / 2) * Math.sin(maxRad);
   const liftedExtraX = liftDist * Math.sin(maxRad) + rotatedHalfW * 0.08 + 6;
   const maxAllowedHalfSpan = rotatedHalfW + liftedExtraX;
-  const edgeSafety = isMobile ? 8 : 14;
+  const edgeSafety = isMobile ? 6 : 14;
 
-  const spreadWidth = Math.max(72, stageW - maxAllowedHalfSpan * 2 - edgeSafety * 2);
-  const arcDepth = isMobile ? 11 : 20;
-  // 垂直置中偏下，預留上方浮起空間不被頂部裁切
-  const baseCenterY = Math.max(cardH / 2 + liftDist + 6, stageH * 0.54);
+  const spreadWidth = Math.max(68, stageW - maxAllowedHalfSpan * 2 - edgeSafety * 2);
+  const arcDepth = isMobile ? 10 : 18;
+  // 預留足夠頂部浮起高度，使浮起卡片完全留在畫布內，絕不向上侵入上方提示文字區
+  const minTopCenterY = (cardH * 1.06) / 2 + liftDist + 6;
+  const baseCenterY = Math.max(minTopCenterY, stageH * 0.56);
 
   const positions = new Array(totalCards);
   for (let idx = 0; idx < totalCards; idx++) {
